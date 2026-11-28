@@ -234,6 +234,10 @@ with figkit.styled(figkit.DARK):
 | `WEB` (default) | transparent SVG and PNG on a 6.4 in canvas, the PNG 1600 px wide |
 | `PHOTO` | transparent WebP and PNG, for images and overlays |
 | `CARD` | opaque 1200 x 630 PNG for Open Graph; draw on `CARD_INCHES` |
+| `PDF` | transparent PDF on the 6.4 in canvas, fonts embedded as subsets so the text stays selectable |
+
+For a paper column, write `figkit.Output("pdf", width=3.5)` and check it with `--any-width`.
+PDFs are byte-identical between runs, without date or producer.
 
 ## Figures for a website
 
@@ -386,7 +390,7 @@ $ uv run figkit check --css ../Portfolio/src/styles/tokens.css
 | Area | Names |
 | --- | --- |
 | Render | `render`, `page`, `page_entry`, `write_manifest`, `save`, `path_for`, `canvas`, `styled`, `headless` |
-| Outputs | `WEB`, `PHOTO`, `CARD`, `SVG`, `PNG`, `WEB_WIDTH`, `CARD_INCHES`, `RASTER_DPI` |
+| Outputs | `WEB`, `PHOTO`, `CARD`, `PDF`, `SVG`, `PNG`, `WEB_WIDTH`, `CARD_INCHES`, `RASTER_DPI` |
 | Helpers | `title`, `legend_top`, `grid`, `percent`, `category_axis`, `mono`, `mono_ticks`, `value`, `bar_labels`, `reference_line`, `line_labels`, `band`, `error_bars`, `callout`, `small_multiples`, `ramp_cmap`, `ink_on`, `hex_colour` |
 | Languages | `Caption`, `language`, `localize`, `number` |
 | Style | `Theme`, `Typography`, `Style`, `StyleError`, `load_style`, `parse_style`, `DEFAULT`, `LIGHT`, `DARK`, `THEMES`, `TYPE`, `tokens`, `rc`, `register_fonts` |

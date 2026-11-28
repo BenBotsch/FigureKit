@@ -102,6 +102,31 @@ def test_svg_files_are_reproducible(tmp_path: Path) -> None:
         assert a.read_bytes() == b.read_bytes()
 
 
+def test_pdf_files_are_reproducible_and_embed_their_fonts(tmp_path: Path) -> None:
+    first = figkit.render(tmp_path / "a", "example", chart, outputs=(figkit.PDF,))
+    second = figkit.render(tmp_path / "b", "example", chart, outputs=(figkit.PDF,))
+
+    assert [p.name for p in first] == ["example.pdf", "example-dark.pdf"]
+    for a, b in zip(first, second, strict=True):
+        assert a.read_bytes() == b.read_bytes()
+    data = first[0].read_bytes()
+    assert b"/CreationDate" not in data
+    assert b"/Producer" not in data
+    # TrueType subsets keep the text selectable and searchable, unlike Type 3 outlines.
+    assert b"/FontFile2" in data
+    assert b"BricolageGrotesque" in data
+    assert check(tmp_path / "a") == []
+
+
+def test_check_reports_a_pdf_off_the_canvas(tmp_path: Path) -> None:
+    column = figkit.Output("pdf", width=3.5)
+    figkit.render(tmp_path, "column", lambda theme: chart(theme, 3.0), outputs=(column,))
+
+    assert any("pt wide, the canvas is 460.8 pt" in p for p in check(tmp_path))
+    assert check(tmp_path, width=3.5) == []
+    assert check(tmp_path, width=None) == []
+
+
 def test_embedded_images_do_not_depend_on_the_png_compression(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

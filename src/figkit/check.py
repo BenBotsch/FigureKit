@@ -15,14 +15,16 @@ from figkit import manifest
 from figkit.export import RASTER_DPI, WEB_WIDTH
 from figkit.theme import DEFAULT, Style
 
-FORMATS = (".svg", ".png", ".webp")
-# Bytes. Above these, a chart usually embeds a raster or far too many points.
-BUDGET = {".svg": 150_000, ".png": 250_000, ".webp": 250_000}
+FORMATS = (".svg", ".pdf", ".png", ".webp")
+# Bytes. Above these, a chart usually embeds a raster or far too many points. A PDF carries its
+# font subsets as well.
+BUDGET = {".svg": 150_000, ".pdf": 200_000, ".png": 250_000, ".webp": 250_000}
 # A PNG next to a WebP of the same name is the lossless copy of a photograph, which is larger.
 PHOTO_PNG_BUDGET = 1_000_000
 # The figure background is the first patch matplotlib writes into an SVG.
 _BACKGROUND = re.compile(r'<g id="patch_1">\s*<path[^>]*style="([^"]*)"')
 _SVG_WIDTH = re.compile(r'<svg[^>]* width="([\d.]+)pt"')
+_PDF_BOX = re.compile(rb"/MediaBox \[\s*([\d.-]+)\s+[\d.-]+\s+([\d.-]+)")
 # ``failure-modes.de`` is the German file of ``failure-modes``.
 _LANGUAGE = re.compile(r"^(?P<name>.+)\.(?P<language>[a-z]{2})$")
 _CSS_COLOUR = re.compile(
@@ -76,9 +78,12 @@ def check(
             problems.append(f"{path.name}: {size:,} bytes, budget {budget:,}")
         if _figure_name(path, style) in keep_opaque:
             continue
-        found = (
-            _svg_problems(path, width) if path.suffix == ".svg" else _raster_problems(path, width)
-        )
+        if path.suffix == ".svg":
+            found = _svg_problems(path, width)
+        elif path.suffix == ".pdf":
+            found = _pdf_problems(path, width)
+        else:
+            found = _raster_problems(path, width)
         problems += [f"{path.name}: {problem}" for problem in found]
     problems += _language_problems(files, style)
     problems += _manifest_problems(directory, names, [t.name for t in style.themes])
@@ -212,6 +217,20 @@ def _svg_problems(path: Path, width: float | None) -> list[str]:
     if width is not None and size and abs(float(size.group(1)) - width * 72) > 0.1:
         problems.append(f"{float(size.group(1)):g} pt wide, the canvas is {width * 72:g} pt")
     return problems
+
+
+def _pdf_problems(path: Path, width: float | None) -> list[str]:
+    """The page of the PDF is as wide as the canvas.
+
+    Transparency is not checked: a PDF has no background unless the figure draws one.
+    """
+    box = _PDF_BOX.search(path.read_bytes())
+    if width is None or box is None:
+        return []
+    points = float(box.group(2)) - float(box.group(1))
+    if abs(points - width * 72) > 0.1:
+        return [f"{points:g} pt wide, the canvas is {width * 72:g} pt"]
+    return []
 
 
 def _raster_problems(path: Path, width: float | None) -> list[str]:

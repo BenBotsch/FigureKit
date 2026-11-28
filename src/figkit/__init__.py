@@ -21,6 +21,7 @@ website, :func:`page` writes the figure without its title per language, ``f1.de.
 from figkit.export import (
     CARD,
     CARD_INCHES,
+    PDF,
     PHOTO,
     PNG,
     RASTER_DPI,
@@ -85,6 +86,7 @@ __all__ = [
     "DARK",
     "DEFAULT",
     "LIGHT",
+    "PDF",
     "PHOTO",
     "PNG",
     "RASTER_DPI",

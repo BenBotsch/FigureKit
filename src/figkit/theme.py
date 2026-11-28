@@ -563,6 +563,8 @@ def rc(theme: Theme) -> dict[str, Any]:
         "lines.solid_capstyle": "round",
         "patch.linewidth": 0,
         "svg.fonttype": "path",
+        # TrueType subsets instead of Type 3 outlines: the text of a PDF stays selectable.
+        "pdf.fonttype": 42,
     }
 
 

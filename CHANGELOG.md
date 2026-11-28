@@ -6,6 +6,13 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `PDF` writes a figure as a transparent PDF for papers and print. The fonts are embedded as
+  TrueType subsets, so the text stays selectable, and the file is byte-identical between runs.
+  `Output("pdf", width=...)` fits a narrower column.
+- `figkit check` checks PDFs too: their pair, file size and page width.
+
 ## [0.6.0] - 2026-11-28
 
 ### Added

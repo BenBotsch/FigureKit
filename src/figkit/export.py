@@ -43,7 +43,7 @@ class Output:
     """How a figure is written.
 
     Attributes:
-        format: ``svg``, ``png`` or ``webp``.
+        format: ``svg``, ``pdf``, ``png`` or ``webp``.
         transparent: Leave the background empty instead of filling it with the theme surface.
         width: Width of the canvas in inches. With ``tight``, the file is exactly this wide: a
             drawing that sticks out is narrowed until it fits, a smaller one is padded on the
@@ -70,6 +70,9 @@ RASTER_DPI = 250
 SVG = Output("svg", width=WEB_WIDTH)
 PNG = Output("png", width=WEB_WIDTH, dpi=RASTER_DPI)
 WEB = (SVG, PNG)
+# Papers and print: vector graphics with the fonts embedded as subsets, so the text stays
+# selectable. For a narrower column, write Output("pdf", width=...) and check with that width.
+PDF = Output("pdf", width=WEB_WIDTH)
 # Photographs and heatmaps over images: SVG would embed them as a large raster anyway.
 PHOTO = (Output("webp", width=WEB_WIDTH, dpi=RASTER_DPI), PNG)
 # Open Graph and LinkedIn previews are opaque and exactly 1200 x 630 pixels.
@@ -80,6 +83,7 @@ PAD = 0.15
 # Metadata without dates or versions, so that the files change only with their content.
 _SAVE_OPTIONS: dict[str, dict[str, Any]] = {
     "svg": {"metadata": {"Date": None, "Creator": None}},
+    "pdf": {"metadata": {"CreationDate": None, "Creator": None, "Producer": None}},
 }
 
 
@@ -131,6 +135,13 @@ def save(figure: Figure, path: Path, output: Output) -> Path:
             svg, format="svg", transparent=output.transparent, **options, **_SAVE_OPTIONS["svg"]
         )
         path.write_bytes(_portable_images(svg.getvalue()))
+        return path
+    if output.format == "pdf":
+        pdf = io.BytesIO()
+        figure.savefig(
+            pdf, format="pdf", transparent=output.transparent, **options, **_SAVE_OPTIONS["pdf"]
+        )
+        path.write_bytes(pdf.getvalue())
         return path
     buffer = io.BytesIO()
     figure.savefig(buffer, format="png", dpi=dpi, transparent=output.transparent, **options)
