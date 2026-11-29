@@ -15,8 +15,8 @@
 </div>
 
 A figure is a function of the theme. FigureKit draws it once per theme, such as light and dark,
-and once per language, writes transparent SVG and PNG files that are byte-identical on every
-run, and checks them in CI.
+and once per language, writes transparent SVG, PNG and PDF files that are byte-identical on
+every run, and checks them in CI.
 
 <table>
   <tr>
@@ -45,6 +45,8 @@ run, and checks them in CI.
   colours; text colours reach WCAG contrast, checked in the tests. Text below 8 pt is an error.
 - **Reproducible.** The same figure gives byte-identical SVGs on Linux and Windows, without date
   or version, so diffs show only real changes.
+- **Print and papers.** `PDF` writes a transparent PDF with the fonts embedded as subsets, so
+  the text stays selectable; `Output("pdf", width=3.5)` fits a paper column.
 - **Two languages.** Website figures come without title in every language, German numbers
   included, with a `figures.json` of titles and alt texts.
 - **Checked in CI.** `figkit check` fails on missing theme or language pairs, opaque backgrounds,
