@@ -1,7 +1,7 @@
 [project]
 name = "figurekit"
-version = "0.6.0"
-description = "One figure style for every project: light and dark themes, transparent SVG and PNG, Bricolage Grotesque and JetBrains Mono, reproducible files."
+version = "0.7.0"
+description = "One figure style for every project: light and dark themes, transparent SVG, PNG and PDF, Bricolage Grotesque and JetBrains Mono, reproducible files."
 dynamic = ["readme"]
 license = "MIT"
 license-files = ["LICENSE", "src/figkit/fonts/OFL-*.txt"]
