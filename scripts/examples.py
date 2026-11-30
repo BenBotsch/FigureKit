@@ -4,6 +4,8 @@ Run with ``uv run python scripts/examples.py``. The figures show the parts of th
 chart with direct labels, bars with values and a reference line, a heatmap, small multiples
 with confidence bands, a fit with its formula and a social card.
 
+``docs/examples/paper`` holds the fit as a PDF on a paper column of 3.5 in.
+
 ``docs/examples/style`` shows the line chart in the example style of its ``tokens.json``, with a
 print theme. ``docs/readme`` holds the images that only the README shows: the bar chart in plain
 matplotlib and both themes of it side by side on their page colours.
@@ -28,6 +30,8 @@ from figkit import Theme
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "examples"
 STYLE = OUT / "style"
+PAPER = OUT / "paper"
+PAPER_WIDTH = 3.5
 README = ROOT / "docs" / "readme"
 CLASSES = ["crazing", "inclusion", "patches", "pitted surface", "rolled-in scale", "scratches"]
 RECALL = [0.93, 0.81, 0.99, 0.88, 0.74, 0.96]
@@ -131,7 +135,7 @@ def multiples(theme: Theme) -> Figure:
     return figure
 
 
-def formula(theme: Theme) -> Figure:
+def formula(theme: Theme, width: float = figkit.WEB_WIDTH) -> Figure:
     """Training loss with error bars and a fitted exponential decay, its formula on the chart."""
     rng = np.random.default_rng(2)
     epochs = np.arange(1, 16)
@@ -139,7 +143,7 @@ def formula(theme: Theme) -> Figure:
     loss = alpha * np.exp(-epochs / tau) + beta + rng.normal(0, 0.03, epochs.size)
     error = rng.uniform(0.03, 0.08, epochs.size)
     t = np.linspace(1, 15, 200)
-    figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 3.2))
+    figure, ax = plt.subplots(figsize=(width, 3.2 if width == figkit.WEB_WIDTH else 2.6))
     ax.plot(t, alpha * np.exp(-t / tau) + beta, color=theme.series[0])
     figkit.error_bars(ax, epochs, loss, error, theme)
     ax.plot(epochs, loss, "o", color=theme.series[0], markersize=3.5)
@@ -158,6 +162,9 @@ def formula(theme: Theme) -> Figure:
     ax.set_ylabel("loss $L$")
     ax.set_xlim(0.5, 15.5)
     ax.set_ylim(0, 1.8)
+    if width < figkit.WEB_WIDTH:  # A column has room for fewer ticks.
+        ax.set_xticks([1, 5, 10, 15])
+        ax.set_yticks([0, 0.5, 1.0, 1.5])
     return figure
 
 
@@ -241,6 +248,12 @@ def main() -> None:
         for path in figkit.render(OUT, name, draw):
             print(path.relative_to(ROOT))
     for path in figkit.render(OUT, "card", card, outputs=figkit.CARD):
+        print(path.relative_to(ROOT))
+    # A paper column: the fit as a PDF of 3.5 in, the width of one column in two-column layouts.
+    column = figkit.Output("pdf", width=PAPER_WIDTH)
+    for path in figkit.render(
+        PAPER, "formula", lambda theme: formula(theme, PAPER_WIDTH), outputs=(column,)
+    ):
         print(path.relative_to(ROOT))
     style = figkit.load_style(STYLE / "tokens.json")
     for path in figkit.render(STYLE, "lines", lines, style=style):

@@ -6,6 +6,11 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- The gallery shows the fit with its formula as a PDF on a paper column of 3.5 in, in
+  `docs/examples/paper`.
+
 ## [0.7.0] - 2026-11-29
 
 ### Added

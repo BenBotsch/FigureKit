@@ -238,7 +238,9 @@ with figkit.styled(figkit.DARK):
 | `CARD` | opaque 1200 x 630 PNG for Open Graph; draw on `CARD_INCHES` |
 | `PDF` | transparent PDF on the 6.4 in canvas, fonts embedded as subsets so the text stays selectable |
 
-For a paper column, write `figkit.Output("pdf", width=3.5)` and check it with `--any-width`.
+For a paper column, write `figkit.Output("pdf", width=3.5)` and check it with `--any-width`;
+[`docs/examples/paper/formula.pdf`](docs/examples/paper/formula.pdf) is the fit of the gallery
+drawn that way.
 PDFs are byte-identical between runs, without date or producer.
 
 ## Figures for a website
