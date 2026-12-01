@@ -10,6 +10,9 @@ section of that version.
 
 - The gallery shows the fit with its formula as a PDF on a paper column of 3.5 in, in
   `docs/examples/paper`.
+- `docs/api.md` lists the public API and what stays stable from 1.0 on: the names, the tokens
+  format, `[tool.figkit]` and the command line, and how something is deprecated. A test keeps
+  its list equal to `figkit.__all__`.
 
 ## [0.7.0] - 2026-11-29
 

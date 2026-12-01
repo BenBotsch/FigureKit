@@ -388,23 +388,10 @@ $ uv run figkit check --css ../Portfolio/src/styles/tokens.css
 
 ## API
 
-<details>
-<summary>All public names, by area</summary>
-
-| Area | Names |
-| --- | --- |
-| Render | `render`, `page`, `page_entry`, `write_manifest`, `save`, `path_for`, `canvas`, `styled`, `headless` |
-| Outputs | `WEB`, `PHOTO`, `CARD`, `PDF`, `SVG`, `PNG`, `WEB_WIDTH`, `CARD_INCHES`, `RASTER_DPI` |
-| Helpers | `title`, `legend_top`, `grid`, `percent`, `category_axis`, `mono`, `mono_ticks`, `value`, `bar_labels`, `reference_line`, `line_labels`, `band`, `error_bars`, `callout`, `small_multiples`, `ramp_cmap`, `ink_on`, `hex_colour` |
-| Languages | `Caption`, `language`, `localize`, `number` |
-| Style | `Theme`, `Typography`, `Style`, `StyleError`, `load_style`, `parse_style`, `DEFAULT`, `LIGHT`, `DARK`, `THEMES`, `TYPE`, `tokens`, `rc`, `register_fonts` |
-| Project | `Project`, `project`, `project_style` |
-| Checks | `check_text`, `complete_glyphs` and the `figkit check` command |
-
-Importing figkit leaves the matplotlib backend alone; a batch job that only writes files can set
-`MPLBACKEND=Agg`.
-
-</details>
+[docs/api.md](docs/api.md) lists every public name by area and what stays stable from 1.0 on:
+the names, the tokens format, `[tool.figkit]` and the command line, and how something is
+deprecated. Importing figkit leaves the matplotlib backend alone; a batch job that only writes
+files can set `MPLBACKEND=Agg`.
 
 [docs/style-guide.md](docs/style-guide.md) covers which form fits which data, how colours are
 assigned, layout, file names, embedding and alt text. [CHANGELOG.md](CHANGELOG.md) lists what
