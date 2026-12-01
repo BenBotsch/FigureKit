@@ -31,7 +31,8 @@ dataclass is not a breaking change.
 
 - **Tokens.** A tokens file of `version` 2 that passes `tokens.schema.json` keeps working. A
   format that needs other files gets a new `version`; figkit then still reads version 2 for the
-  rest of that major version. Version 1, the format before 0.4, is still read as well.
+  rest of that major version. Version 1, the format before 0.4, is deprecated and no longer read
+  from 1.0 on; see [Tokens of version 1](#tokens-of-version-1).
 - **`[tool.figkit]`.** The keys `tokens`, `css` and `config` keep their meaning.
 - **Command line.** `figkit check` with `--opaque`, `--any-width`, `--a11y`, `--css` and
   `--style`, `figkit init` with `--tokens` and `--css`, and `figkit style preview` with `--style`.
@@ -56,3 +57,14 @@ A name, parameter, key or option that is going away:
    its replacement,
 2. is listed under **Deprecated** in the CHANGELOG of that version and
 3. is removed only in the next major version, under **Removed**.
+
+## Tokens of version 1
+
+A tokens file without `"version"` or with `"version": 1` warns with a `DeprecationWarning` since
+0.9; figkit 1.0 no longer reads it. It becomes the same style in version 2 with three changes, then a check:
+
+1. Set `"version": 2` and `"default": "light"`.
+2. Give the light theme `"pair": "dark"` and the dark theme `"pair": "light"`.
+3. If `figkit check --css` compares a stylesheet, copy the `"css"` table of the bundled
+   [`tokens.json`](../src/figkit/tokens.json); version 1 used it without naming it.
+4. Run `figkit check --style <tokens file>` on a folder of figures; it reports any problem.

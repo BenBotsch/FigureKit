@@ -1,6 +1,9 @@
 import copy
 import importlib.util
 import json
+import subprocess
+import sys
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -61,12 +64,53 @@ def test_the_default_style_is_the_bundled_tokens() -> None:
 
 
 def test_version_1_reads_as_the_same_style() -> None:
-    old = figkit.parse_style(version_1())
+    with pytest.warns(DeprecationWarning, match="version 1 are deprecated"):
+        old = figkit.parse_style(version_1())
 
     assert old.themes == figkit.DEFAULT.themes
     assert old.default == "light"
     assert dict(old.pairs) == dict(figkit.DEFAULT.pairs)
     assert dict(old.css) == dict(figkit.DEFAULT.css)
+
+
+def test_version_1_warns_with_the_file_and_the_steps_to_version_2(tmp_path: Path) -> None:
+    path = write(tmp_path / "tokens.json", version_1())
+
+    with pytest.warns(DeprecationWarning) as caught:
+        figkit.load_style(path)
+
+    message = str(caught[0].message)
+    assert str(path) in message
+    assert '"version": 2' in message
+    assert '"pair": "dark"' in message
+
+
+def test_the_steps_in_the_warning_turn_version_1_into_the_same_style() -> None:
+    data = version_1()
+    data.update(version=2, default="light", css=bundled()["css"])
+    data["themes"]["light"]["pair"] = "dark"
+    data["themes"]["dark"]["pair"] = "light"
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        new = figkit.parse_style(data)
+
+    assert new == figkit.parse_style(bundled())
+
+
+def test_version_2_does_not_warn() -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        figkit.parse_style(bundled())
+
+
+def test_an_invalid_version_1_fails_without_a_warning() -> None:
+    data = version_1()
+    data["themes"]["light"]["ink"] = "black"
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        problems(data)
 
 
 def test_a_style_with_three_themes(tmp_path: Path) -> None:
@@ -325,7 +369,8 @@ def test_version_1_defaults_to_light_whatever_the_order() -> None:
     data = version_1()
     data["themes"] = {"dark": data["themes"]["dark"], "light": data["themes"]["light"]}
 
-    style = figkit.parse_style(data)
+    with pytest.warns(DeprecationWarning):
+        style = figkit.parse_style(data)
 
     assert style.default == "light"
     assert style.suffix("dark") == "-dark"
@@ -346,3 +391,22 @@ def test_an_absolute_font_pattern_is_a_style_error(tmp_path: Path) -> None:
     data["font"]["files"] = [pattern]
 
     assert f"font.files: {pattern!r} must be relative to the tokens file" in problems(data)
+
+
+def test_the_command_shows_the_warning_of_a_version_1_file(tmp_path: Path) -> None:
+    data = version_1()
+    data["font"]["files"] = []
+    tokens = write(tmp_path / "tokens.json", data)
+    (tmp_path / "figures").mkdir()
+
+    command = ["check", str(tmp_path / "figures"), "--style", str(tokens)]
+
+    result = subprocess.run(
+        [sys.executable, "-m", "figkit.cli", *command],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert "DeprecationWarning" in result.stderr
+    assert "tokens of version 1 are deprecated" in result.stderr

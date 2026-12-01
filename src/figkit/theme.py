@@ -2,6 +2,7 @@
 
 import json
 import re
+import warnings
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -37,6 +38,15 @@ CSS_TOKENS: Mapping[str, tuple[str, int | None]] = MappingProxyType(
         "border": ("grid", None),
         "border-strong": ("muted", None),
     }
+)
+
+
+# Version 1 goes away in 1.0; docs/api.md shows the same steps.
+VERSION_1_DEPRECATED = (
+    "{label}: tokens of version 1 are deprecated and figkit 1.0 no longer reads them. Set "
+    '"version": 2, "default": "light", "pair": "dark" in the light theme and "pair": "light" in '
+    'the dark one, and copy "css" from the bundled tokens.json if figkit check compares a '
+    "stylesheet."
 )
 
 
@@ -224,6 +234,9 @@ def parse_style(data: object, *, base: Path | None = None, source: Path | None =
 
     Raises:
         StyleError: If the data is not a valid style; the error lists every problem.
+
+    Warns:
+        DeprecationWarning: If the data is in version 1, which figkit 1.0 no longer reads.
     """
     label = str(source) if source is not None else "style"
     problems = _problems(data)
@@ -238,6 +251,8 @@ def parse_style(data: object, *, base: Path | None = None, source: Path | None =
         files.extend(found)
     if problems:
         raise StyleError(label, problems)
+    if raw.get("version", 1) == 1:
+        warnings.warn(VERSION_1_DEPRECATED.format(label=label), DeprecationWarning, stacklevel=2)
     typography = Typography.from_tokens(raw["font"], files)
     themes = tuple(_theme(name, value, typography) for name, value in raw["themes"].items())
     if raw.get("version", 1) == 1:

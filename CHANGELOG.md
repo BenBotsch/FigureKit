@@ -6,6 +6,17 @@ section of that version.
 
 ## [Unreleased]
 
+### Deprecated
+
+- Tokens of version 1, the format before 0.4, warn with a `DeprecationWarning` that names the
+  file and the steps to version 2. figkit 1.0 no longer reads them; `docs/api.md` shows the
+  steps.
+
+### Changed
+
+- The `figkit` command shows the deprecation warnings of figkit, which Python hides outside
+  `__main__`.
+
 ## [0.8.0] - 2026-12-01
 
 ### Added
