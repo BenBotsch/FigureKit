@@ -61,7 +61,8 @@ A name, parameter, key or option that is going away:
 ## Tokens of version 1
 
 A tokens file without `"version"` or with `"version": 1` warns with a `DeprecationWarning` since
-0.9; figkit 1.0 no longer reads it. It becomes the same style in version 2 with three changes, then a check:
+0.9; figkit 1.0 no longer reads it. These steps turn it into the same style in version 2; step 3
+is needed only if a stylesheet is compared:
 
 1. Set `"version": 2` and `"default": "light"`.
 2. Give the light theme `"pair": "dark"` and the dark theme `"pair": "light"`.
