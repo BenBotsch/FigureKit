@@ -6,6 +6,12 @@ section of that version.
 
 ## [Unreleased]
 
+### Removed
+
+- Tokens of version 1, the format before 0.4, are no longer read. Such a file fails with a
+  `StyleError` that points to the steps to version 2 in `docs/api.md`, and a missing `version`
+  counts as version 1.
+
 ## [0.9.0] - 2026-12-03
 
 ### Deprecated

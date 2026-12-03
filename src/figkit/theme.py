@@ -2,7 +2,6 @@
 
 import json
 import re
-import warnings
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -28,25 +27,10 @@ _STATUS = ("good", "warning", "serious", "critical")
 _SIZES = ("size", "title", "label", "tick", "annotation", "minimum")
 # Fallback fonts that matplotlib bundles for characters missing in the text fonts of mathtext.
 MATH_FALLBACKS = ("cm", "stix", "stixsans")
-# Custom property of a stylesheet and the token it equals in both themes: (key, list index).
-CSS_TOKENS: Mapping[str, tuple[str, int | None]] = MappingProxyType(
-    {
-        "bg": ("pages", 0),
-        "surface": ("surface", None),
-        "text": ("ink", None),
-        "muted": ("secondary", None),
-        "border": ("grid", None),
-        "border-strong": ("muted", None),
-    }
-)
-
-
-# Version 1 goes away in 1.0; docs/api.md shows the same steps.
-VERSION_1_DEPRECATED = (
-    "{label}: tokens of version 1 are deprecated and figkit 1.0 no longer reads them. Set "
-    '"version": 2, "default": "light", "pair": "dark" in the light theme and "pair": "light" in '
-    'the dark one, and copy "css" from the bundled tokens.json if figkit check compares a '
-    "stylesheet."
+# Version 1 is no longer read since 1.0; docs/api.md keeps the steps to version 2.
+VERSION_1_REMOVED = (
+    "version: tokens of version 1 are no longer read since figkit 1.0; use version 2 as "
+    "docs/api.md describes under Tokens of version 1"
 )
 
 
@@ -227,16 +211,14 @@ def parse_style(data: object, *, base: Path | None = None, source: Path | None =
     """Build a style from the parsed contents of a tokens file.
 
     Args:
-        data: Parsed JSON in version 1 (one light and one dark theme, the format before 0.4) or 2.
+        data: Parsed JSON in version 2.
         base: Folder that the patterns of ``font.files`` are relative to, by default the working
             directory.
         source: File the data came from, kept on the style and named in errors.
 
     Raises:
-        StyleError: If the data is not a valid style; the error lists every problem.
-
-    Warns:
-        DeprecationWarning: If the data is in version 1, which figkit 1.0 no longer reads.
+        StyleError: If the data is not a valid style, such as tokens of version 1; the error
+            lists every problem.
     """
     label = str(source) if source is not None else "style"
     problems = _problems(data)
@@ -251,16 +233,10 @@ def parse_style(data: object, *, base: Path | None = None, source: Path | None =
         files.extend(found)
     if problems:
         raise StyleError(label, problems)
-    if raw.get("version", 1) == 1:
-        warnings.warn(VERSION_1_DEPRECATED.format(label=label), DeprecationWarning, stacklevel=2)
     typography = Typography.from_tokens(raw["font"], files)
     themes = tuple(_theme(name, value, typography) for name, value in raw["themes"].items())
-    if raw.get("version", 1) == 1:
-        pairs = {"light": "dark", "dark": "light"}
-    else:
-        pairs = {name: value["pair"] for name, value in raw["themes"].items() if "pair" in value}
-    # Version 1 is the portfolio's format; a project of version 2 names its own properties.
-    css = dict(CSS_TOKENS) if raw.get("version", 1) == 1 else {}
+    pairs = {name: value["pair"] for name, value in raw["themes"].items() if "pair" in value}
+    css: dict[str, tuple[str, int | None]] = {}
     if "css" in raw:
         css = {
             key: (target[0], target[1] if len(target) > 1 else None)
@@ -268,8 +244,7 @@ def parse_style(data: object, *, base: Path | None = None, source: Path | None =
         }
     return Style(
         themes=themes,
-        # Version 1 always meant light as the default, whatever the order of its themes.
-        default=raw.get("default", "light" if raw.get("version", 1) == 1 else themes[0].name),
+        default=raw.get("default", themes[0].name),
         pairs=MappingProxyType(pairs),
         css=MappingProxyType(css),
         source=source,
@@ -299,16 +274,17 @@ def _problems(data: object) -> list[str]:
         return ["the file must hold a JSON object"]
     problems = _unknown("", data, ("$schema", "version", "default", "font", "themes", "css"))
     version = data.get("version", 1)
-    if version not in (1, 2) or isinstance(version, bool):
-        problems.append(f"version: {version!r} is not 1 or 2")
+    if version == 1 and not isinstance(version, bool):
+        # Further problems would describe the old format; the steps to version 2 come first.
+        return [VERSION_1_REMOVED]
+    if version != 2 or isinstance(version, bool):
+        problems.append(f"version: {version!r} is not 2")
     problems += _font_problems(data.get("font"))
     themes = data.get("themes")
     if not isinstance(themes, dict) or not themes:
         return [*problems, "themes: must be an object with at least one theme"]
-    if version == 1 and sorted(themes) != ["dark", "light"]:
-        problems.append("themes: version 1 has exactly light and dark; use version 2 for others")
     for name, raw in themes.items():
-        problems += _theme_problems(name, raw, themes, version == 2)
+        problems += _theme_problems(name, raw, themes)
     default = data.get("default")
     if default is not None and default not in themes:
         problems.append(f"default: {default!r} is not a theme")
@@ -365,9 +341,7 @@ def _math_problems(math: object) -> list[str]:
     return problems
 
 
-def _theme_problems(
-    name: str, raw: object, themes: Mapping[str, Any], pairs_allowed: bool
-) -> list[str]:
+def _theme_problems(name: str, raw: object, themes: Mapping[str, Any]) -> list[str]:
     where = f"themes.{name}"
     if not isinstance(raw, dict):
         return [f"{where}: must be an object"]
@@ -385,18 +359,14 @@ def _theme_problems(
     else:
         problems += [_colour(f"{where}.status.{key}", status[key]) for key in _STATUS]
     if "pair" in raw:
-        problems += _pair_problems(name, raw, themes, pairs_allowed)
+        problems += _pair_problems(name, raw, themes)
     return [p for p in problems if p]
 
 
-def _pair_problems(
-    name: str, raw: Mapping[str, Any], themes: Mapping[str, Any], allowed: bool
-) -> list[str]:
+def _pair_problems(name: str, raw: Mapping[str, Any], themes: Mapping[str, Any]) -> list[str]:
     where = f"themes.{name}.pair"
     pair = raw["pair"]
     partner = themes.get(pair) if isinstance(pair, str) else None
-    if not allowed:
-        return [f"{where}: needs version 2"]
     if pair == name or not isinstance(partner, dict):
         return [f"{where}: {pair!r} is not another theme"]
     if partner.get("pair") != name:

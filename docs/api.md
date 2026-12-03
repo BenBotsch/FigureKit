@@ -31,8 +31,8 @@ dataclass is not a breaking change.
 
 - **Tokens.** A tokens file of `version` 2 that passes `tokens.schema.json` keeps working. A
   format that needs other files gets a new `version`; figkit then still reads version 2 for the
-  rest of that major version. Version 1, the format before 0.4, is deprecated and no longer read
-  from 1.0 on; see [Tokens of version 1](#tokens-of-version-1).
+  rest of that major version. Version 1, the format before 0.4, is no longer read since 1.0; see
+  [Tokens of version 1](#tokens-of-version-1).
 - **`[tool.figkit]`.** The keys `tokens`, `css` and `config` keep their meaning.
 - **Command line.** `figkit check` with `--opaque`, `--any-width`, `--a11y`, `--css` and
   `--style`, `figkit init` with `--tokens` and `--css`, and `figkit style preview` with `--style`.
@@ -60,9 +60,9 @@ A name, parameter, key or option that is going away:
 
 ## Tokens of version 1
 
-A tokens file without `"version"` or with `"version": 1` warns with a `DeprecationWarning` since
-0.9; figkit 1.0 no longer reads it. These steps turn it into the same style in version 2; step 3
-is needed only if a stylesheet is compared:
+A tokens file without `"version"` or with `"version": 1` warned with a `DeprecationWarning` in
+0.9; since 1.0 it fails with a `StyleError` that points here. These steps turn it into the same
+style in version 2; step 3 is needed only if a stylesheet is compared:
 
 1. Set `"version": 2` and `"default": "light"`.
 2. Give the light theme `"pair": "dark"` and the dark theme `"pair": "light"`.

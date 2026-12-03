@@ -1,8 +1,6 @@
 import copy
 import importlib.util
 import json
-import subprocess
-import sys
 import warnings
 from pathlib import Path
 from typing import Any
@@ -63,29 +61,31 @@ def test_the_default_style_is_the_bundled_tokens() -> None:
     assert style.theme("dark") is figkit.DARK
 
 
-def test_version_1_reads_as_the_same_style() -> None:
-    with pytest.warns(DeprecationWarning, match="version 1 are deprecated"):
-        old = figkit.parse_style(version_1())
+@pytest.mark.parametrize("version", [None, 1])
+def test_version_1_fails_with_the_steps_to_version_2(version: int | None) -> None:
+    data = version_1()
+    if version is not None:
+        data["version"] = version
 
-    assert old.themes == figkit.DEFAULT.themes
-    assert old.default == "light"
-    assert dict(old.pairs) == dict(figkit.DEFAULT.pairs)
-    assert dict(old.css) == dict(figkit.DEFAULT.css)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        found = problems(data)
+
+    assert len(found) == 1
+    assert "version 2" in found[0]
+    assert "docs/api.md" in found[0]
 
 
-def test_version_1_warns_with_the_file_and_the_steps_to_version_2(tmp_path: Path) -> None:
+def test_version_1_from_a_file_names_the_file(tmp_path: Path) -> None:
     path = write(tmp_path / "tokens.json", version_1())
 
-    with pytest.warns(DeprecationWarning) as caught:
+    with pytest.raises(figkit.StyleError, match=r"docs/api.md") as error:
         figkit.load_style(path)
 
-    message = str(caught[0].message)
-    assert str(path) in message
-    assert '"version": 2' in message
-    assert '"pair": "dark"' in message
+    assert str(path) in str(error.value)
 
 
-def test_the_steps_in_the_warning_turn_version_1_into_the_same_style() -> None:
+def test_the_steps_in_docs_turn_version_1_into_the_same_style() -> None:
     data = version_1()
     data.update(version=2, default="light", css=bundled()["css"])
     data["themes"]["light"]["pair"] = "dark"
@@ -102,15 +102,6 @@ def test_version_2_does_not_warn() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         figkit.parse_style(bundled())
-
-
-def test_an_invalid_version_1_fails_without_a_warning() -> None:
-    data = version_1()
-    data["themes"]["light"]["ink"] = "black"
-
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        problems(data)
 
 
 def test_a_style_with_three_themes(tmp_path: Path) -> None:
@@ -223,7 +214,8 @@ def test_every_problem_is_listed_with_its_path() -> None:
 @pytest.mark.parametrize(
     ("change", "problem"),
     [
-        (lambda d: d.update(version=3), "version: 3 is not 1 or 2"),
+        (lambda d: d.update(version=3), "version: 3 is not 2"),
+        (lambda d: d.update(version=True), "version: True is not 2"),
         (lambda d: d.update(themes={}), "themes: must be an object with at least one theme"),
         (lambda d: d["font"].update(annotation=7), "font.annotation: 7 is below font.minimum 8"),
         (lambda d: d["font"].update(mono=""), "font.mono: must be a family name"),
@@ -257,15 +249,7 @@ def test_invalid_tokens_are_rejected(change: Any, problem: str) -> None:
     assert problem in problems(data)
 
 
-def test_version_1_keeps_its_two_themes_and_has_no_pairs() -> None:
-    data = version_1()
-    data["themes"]["light"]["pair"] = "dark"
-    data["themes"]["print"] = data["themes"]["light"]
-
-    found = problems(data)
-
-    assert "themes.light.pair: needs version 2" in found
-    assert "themes: version 1 has exactly light and dark; use version 2 for others" in found
+def test_a_file_that_is_not_an_object_is_rejected() -> None:
     assert problems([]) == ("the file must hold a JSON object",)
 
 
@@ -365,18 +349,6 @@ def test_ink_on_takes_the_darkest_ink_of_the_style() -> None:
     assert figkit.ink_on("#000000", style) == "#ffffff"
 
 
-def test_version_1_defaults_to_light_whatever_the_order() -> None:
-    data = version_1()
-    data["themes"] = {"dark": data["themes"]["dark"], "light": data["themes"]["light"]}
-
-    with pytest.warns(DeprecationWarning):
-        style = figkit.parse_style(data)
-
-    assert style.default == "light"
-    assert style.suffix("dark") == "-dark"
-    assert style.suffix("light") == ""
-
-
 def test_a_css_index_beyond_a_list_is_rejected() -> None:
     data = bundled()
     data["css"]["bg"] = ["pages", 9]
@@ -391,22 +363,3 @@ def test_an_absolute_font_pattern_is_a_style_error(tmp_path: Path) -> None:
     data["font"]["files"] = [pattern]
 
     assert f"font.files: {pattern!r} must be relative to the tokens file" in problems(data)
-
-
-def test_the_command_shows_the_warning_of_a_version_1_file(tmp_path: Path) -> None:
-    data = version_1()
-    data["font"]["files"] = []
-    tokens = write(tmp_path / "tokens.json", data)
-    (tmp_path / "figures").mkdir()
-
-    command = ["check", str(tmp_path / "figures"), "--style", str(tokens)]
-
-    result = subprocess.run(
-        [sys.executable, "-m", "figkit.cli", *command],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-
-    assert "DeprecationWarning" in result.stderr
-    assert "tokens of version 1 are deprecated" in result.stderr
