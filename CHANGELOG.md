@@ -6,6 +6,8 @@ section of that version.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-03
+
 ### Deprecated
 
 - Tokens of version 1, the format before 0.4, warn with a `DeprecationWarning` that names the
@@ -223,7 +225,8 @@ section of that version.
   label of a vertical reference line goes on either side.
 - `figkit check` for light/dark pairs, transparency and file sizes.
 
-[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/BenBotsch/FigureKit/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/BenBotsch/FigureKit/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/BenBotsch/FigureKit/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/BenBotsch/FigureKit/compare/v0.5.1...v0.6.0
