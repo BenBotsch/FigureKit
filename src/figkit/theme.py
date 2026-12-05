@@ -29,8 +29,8 @@ _SIZES = ("size", "title", "label", "tick", "annotation", "minimum")
 MATH_FALLBACKS = ("cm", "stix", "stixsans")
 # Version 1 is no longer read since 1.0; docs/api.md keeps the steps to version 2.
 VERSION_1_REMOVED = (
-    "version: tokens of version 1 are no longer read since figkit 1.0; use version 2 as "
-    "docs/api.md describes under Tokens of version 1"
+    "version: tokens of version 1 are no longer read since figkit 1.0; figkit style migrate "
+    "turns them into version 2, docs/api.md describes the steps under Tokens of version 1"
 )
 
 

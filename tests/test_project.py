@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 import pytest
@@ -8,7 +9,7 @@ from matplotlib.figure import Figure
 import figkit
 from figkit.check import check
 from figkit.cli import main
-from figkit.project import init
+from figkit.project import init, migrate
 
 
 def tokens_with_print(path: Path) -> Path:
@@ -197,3 +198,110 @@ def test_style_preview_reports_a_style_that_cannot_draw(
         == 1
     )
     assert "below" in capsys.readouterr().err
+
+
+def version_1(path: Path) -> Path:
+    """The bundled tokens in the format before 0.4: no version, pairs, default or css."""
+    data = json.loads(json.dumps(figkit.tokens()))
+    for key in ("version", "default", "css"):
+        data.pop(key)
+    for theme in data["themes"].values():
+        theme.pop("pair")
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize("version", [None, 1])
+def test_migrate_turns_version_1_into_the_bundled_style(
+    tmp_path: Path, version: int | None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tokens = version_1(tmp_path / "tokens.json")
+    if version is not None:
+        tokens.write_text(
+            json.dumps({"version": version, **json.loads(tokens.read_text(encoding="utf-8"))}),
+            encoding="utf-8",
+        )
+    before = tokens.read_bytes()
+
+    assert main(["style", "migrate", str(tokens)]) == 0
+
+    style = figkit.load_style(tokens)
+    assert style == figkit.parse_style(figkit.tokens(), source=tokens)
+    assert (tmp_path / "tokens.json.bak").read_bytes() == before
+    assert list(json.loads(tokens.read_text(encoding="utf-8")))[:4] == [
+        "$schema",
+        "$comment",
+        "version",
+        "default",
+    ]
+    assert b"\r\n" not in tokens.read_bytes()
+    assert "tokens.json.bak" in capsys.readouterr().out
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["tokens.json", "tokens.json.bak"]
+
+
+def test_migrate_writes_to_output_and_keeps_the_file(tmp_path: Path) -> None:
+    tokens = version_1(tmp_path / "tokens.json")
+    before = tokens.read_bytes()
+
+    assert main(["style", "migrate", str(tokens), "--output", str(tmp_path / "new.json")]) == 0
+
+    assert tokens.read_bytes() == before
+    assert figkit.load_style(tmp_path / "new.json").pairs == {"light": "dark", "dark": "light"}
+    assert not (tmp_path / "tokens.json.bak").exists()
+
+
+def test_migrate_leaves_version_2_as_it_is(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tokens = tokens_with_print(tmp_path / "tokens.json")
+    before = tokens.read_bytes()
+
+    assert main(["style", "migrate", str(tokens)]) == 0
+
+    assert tokens.read_bytes() == before
+    assert "version 2 already" in capsys.readouterr().out
+    assert [p.name for p in tmp_path.iterdir()] == ["tokens.json"]
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        (lambda d: "{", "not JSON"),
+        (lambda d: json.dumps({**d, "colour": "red"}), "colour: unknown key"),
+        (lambda d: json.dumps({**d, "version": 3}), "neither 1 nor 2"),
+        (lambda d: json.dumps({**d, "version": True}), "neither 1 nor 2"),
+        (
+            lambda d: json.dumps({**d, "themes": {"light": d["themes"]["light"]}}),
+            "light and a dark",
+        ),
+        (lambda d: json.dumps([d]), "JSON object"),
+    ],
+)
+def test_migrate_fails_and_leaves_the_file(
+    tmp_path: Path, change: Any, problem: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tokens = version_1(tmp_path / "tokens.json")
+    tokens.write_text(change(json.loads(tokens.read_text(encoding="utf-8"))), encoding="utf-8")
+    before = tokens.read_bytes()
+
+    assert main(["style", "migrate", str(tokens)]) == 1
+
+    assert problem in capsys.readouterr().err
+    assert tokens.read_bytes() == before
+    assert [p.name for p in tmp_path.iterdir()] == ["tokens.json"]
+
+
+def test_migrate_does_not_overwrite_a_backup_or_an_output(tmp_path: Path) -> None:
+    tokens = version_1(tmp_path / "tokens.json")
+    before = tokens.read_bytes()
+    (tmp_path / "tokens.json.bak").write_text("old", encoding="utf-8")
+    (tmp_path / "new.json").write_text("other", encoding="utf-8")
+
+    with pytest.raises(FileExistsError, match=r"tokens\.json\.bak"):
+        migrate(tokens)
+    with pytest.raises(FileExistsError, match=r"new\.json"):
+        migrate(tokens, tmp_path / "new.json")
+
+    assert tokens.read_bytes() == before
+    assert (tmp_path / "tokens.json.bak").read_text(encoding="utf-8") == "old"
+    assert (tmp_path / "new.json").read_text(encoding="utf-8") == "other"

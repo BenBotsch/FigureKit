@@ -358,13 +358,16 @@ figure uses it.
 figkit check [DIRECTORY ...] [--a11y] [--css CSS] [--style TOKENS] [--opaque NAME] [--any-width]
 figkit init [--tokens TOKENS] [--css CSS]
 figkit style preview [DIRECTORY] [--style TOKENS]
+figkit style migrate TOKENS [--output PATH]
 ```
 
 `init` writes the tokens file, default `figures/tokens.json`, and its schema unless the file
 exists, and appends `[tool.figkit]` to the `pyproject.toml` of the working directory. It stops
 if the table is there already. `style preview` renders `style.svg` and `style.png` in every
 theme to `DIRECTORY`, default `figkit-preview`, from `--style` or `[tool.figkit]`. Text below
-the minimum size of the style fails the preview.
+the minimum size of the style fails the preview. `style migrate` rewrites a tokens file of
+version 1, which figkit no longer reads, in version 2 and keeps the original as `TOKENS.bak`, or
+writes to `--output`; a file in version 2 stays as it is.
 
 `check` takes these options:
 

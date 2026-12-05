@@ -35,7 +35,8 @@ dataclass is not a breaking change.
   [Tokens of version 1](#tokens-of-version-1).
 - **`[tool.figkit]`.** The keys `tokens`, `css` and `config` keep their meaning.
 - **Command line.** `figkit check` with `--opaque`, `--any-width`, `--a11y`, `--css` and
-  `--style`, `figkit init` with `--tokens` and `--css`, and `figkit style preview` with `--style`.
+  `--style`, `figkit init` with `--tokens` and `--css`, `figkit style preview` with `--style`, and
+  `figkit style migrate` with `--output`.
   Exit code 0 means the check passed, 1 that it found problems.
 - **File names.** `path_for` decides them, `<name>[.<language>][-<theme>].<format>`; they stay.
 
@@ -61,8 +62,10 @@ A name, parameter, key or option that is going away:
 ## Tokens of version 1
 
 A tokens file without `"version"` or with `"version": 1` warned with a `DeprecationWarning` in
-0.9; since 1.0 it fails with a `StyleError` that points here. These steps turn it into the same
-style in version 2; step 3 is needed only if a stylesheet is compared:
+0.9; since 1.0 it fails with a `StyleError` that points here. `figkit style migrate <tokens file>`
+takes steps 1 to 3 and keeps the original as `<tokens file>.bak`; `--output PATH` writes the
+result to a new file instead. By hand, these steps turn it into the same style in version 2;
+step 3 is needed only if a stylesheet is compared:
 
 1. Set `"version": 2` and `"default": "light"`.
 2. Give the light theme `"pair": "dark"` and the dark theme `"pair": "light"`.

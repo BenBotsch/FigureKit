@@ -6,6 +6,11 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `figkit style migrate` rewrites a tokens file of version 1 in version 2, as `docs/api.md`
+  describes, and keeps the original as `<file>.bak`. The error for version 1 names the command.
+
 ## [1.0.0] - 2026-12-05
 
 ### Removed

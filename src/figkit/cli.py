@@ -1,4 +1,4 @@
-"""Command line: ``figkit check``, ``figkit init`` and ``figkit style preview``."""
+"""Command line: ``figkit check``, ``figkit init``, ``figkit style preview`` and ``migrate``."""
 
 import argparse
 import sys
@@ -10,7 +10,7 @@ from figkit.access import check_style
 from figkit.check import check, check_tokens
 from figkit.export import WEB_WIDTH
 from figkit.preview import preview
-from figkit.project import init, project
+from figkit.project import init, migrate, project
 from figkit.theme import StyleError, load_style
 
 
@@ -104,10 +104,24 @@ def _run(argv: Sequence[str] | None) -> int:
         help="folder of the specimen files (default: figkit-preview)",
     )
     previewer.add_argument("--style", type=Path, metavar="TOKENS", help="tokens file to preview")
+    migrator = actions.add_parser(
+        "migrate",
+        help="rewrite a tokens file of version 1 in version 2",
+        description=(
+            "Follows the steps in docs/api.md. Without --output the file is replaced and the "
+            "original kept as <file>.bak; a file in version 2 stays as it is."
+        ),
+    )
+    migrator.add_argument("tokens", type=Path, metavar="TOKENS", help="tokens file to migrate")
+    migrator.add_argument(
+        "--output", type=Path, metavar="PATH", help="write the result here instead"
+    )
     args = parser.parse_args(argv)
 
     if args.command == "init":
         return _init(args.tokens, args.css)
+    if args.command == "style" and args.action == "migrate":
+        return _migrate(args.tokens, args.output)
     if args.command == "style":
         return _preview(args.directory, args.style)
     return _check(parser, args)
@@ -121,6 +135,20 @@ def _init(tokens: Path, css: Path | None) -> int:
         return 1
     for path in written:
         print(f"{path}: written")
+    return 0
+
+
+def _migrate(tokens: Path, output: Path | None) -> int:
+    try:
+        written = migrate(tokens, output)
+    except (StyleError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    if written is None:
+        print(f"{tokens}: version 2 already")
+    else:
+        backup = "" if output is not None else f", original in {tokens.name}.bak"
+        print(f"{written}: version 2{backup}")
     return 0
 
 

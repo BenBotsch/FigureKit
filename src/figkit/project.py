@@ -11,12 +11,15 @@ Without the table, or without a ``pyproject.toml``, the bundled style applies.
 """
 
 import json
+import os
 import shutil
+import tempfile
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-from figkit.theme import DEFAULT, SCHEMA, Style, StyleError, load_style, tokens
+from figkit.theme import DEFAULT, SCHEMA, Style, StyleError, load_style, parse_style, tokens
 
 FILE = "pyproject.toml"
 _KEYS = ("tokens", "css")
@@ -171,3 +174,83 @@ def _toml_path(path: Path, root: Path) -> str:
     except ValueError:
         relative = path.as_posix()
     return json.dumps(relative)  # A JSON string of a path is a valid TOML basic string.
+
+
+def migrate(path: Path, output: Path | None = None) -> Path | None:
+    """Rewrite a tokens file of version 1 in version 2, the steps of ``docs/api.md``.
+
+    The result is read with :func:`figkit.parse_style` before anything is written, so an unknown
+    key or another problem fails and leaves every file as it was. Without ``output`` the file is
+    replaced atomically and the original is kept next to it as ``<name>.bak``.
+
+    Returns:
+        The file written, or ``None`` if ``path`` is in version 2 already.
+
+    Raises:
+        StyleError: If the file is not JSON, not a tokens object of version 1 or 2, or the result
+            is not a valid style.
+        FileExistsError: If the backup or ``output`` exists already.
+        OSError: If a file cannot be read or written.
+    """
+    raw = path.read_text(encoding="utf-8")
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise StyleError(str(path), [f"not JSON: {error}"]) from error
+    if not isinstance(data, dict):
+        raise StyleError(str(path), ["the file must hold a JSON object"])
+    version = data.get("version", 1)
+    if isinstance(version, bool) or version not in (1, 2):
+        raise StyleError(str(path), [f"version: {version!r} is neither 1 nor 2"])
+    if version == 2:
+        load_style(path)  # Reports the problems of a broken file instead of calling it current.
+        return None
+
+    new = _version_2(data, path)
+    parse_style(new, base=path.parent, source=path)
+    text = json.dumps(new, indent=2, ensure_ascii=False) + "\n"
+    if output is not None:
+        if output.exists():
+            msg = f"{output}: exists already; migrate does not overwrite it"
+            raise FileExistsError(msg)
+        _write_atomic(output, text)
+        return output
+    backup = path.with_name(path.name + ".bak")
+    if backup.exists():
+        msg = f"{backup}: exists already; move it away to keep the original of {path}"
+        raise FileExistsError(msg)
+    shutil.copy2(path, backup)
+    _write_atomic(path, text)
+    return path
+
+
+def _version_2(data: dict[str, Any], path: Path) -> dict[str, Any]:
+    """``data`` in version 2; keys keep their order, ``version`` and ``default`` come first."""
+    themes = data.get("themes")
+    if not isinstance(themes, dict) or not {"light", "dark"} <= themes.keys():
+        raise StyleError(str(path), ["themes: version 1 needs a light and a dark theme"])
+    head: dict[str, Any] = {key: data[key] for key in ("$schema", "$comment") if key in data}
+    new: dict[str, Any] = {**head, "version": 2, "default": "light"}
+    new.update((key, value) for key, value in data.items() if key not in head and key != "version")
+    new["themes"] = {
+        name: {**theme, "pair": {"light": "dark", "dark": "light"}[name]}
+        if name in ("light", "dark") and isinstance(theme, dict)
+        else theme
+        for name, theme in themes.items()
+    }
+    # Version 1 compared stylesheets with the css table of the bundled tokens without naming it.
+    new.setdefault("css", tokens()["css"])
+    return new
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    """Write ``text`` to ``path`` through a file in the same folder, so no half file remains."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
+            file.write(text)
+        os.replace(name, path)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
