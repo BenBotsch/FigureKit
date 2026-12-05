@@ -31,7 +31,6 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "examples"
 STYLE = OUT / "style"
 PAPER = OUT / "paper"
-PAPER_WIDTH = 3.5
 README = ROOT / "docs" / "readme"
 CLASSES = ["crazing", "inclusion", "patches", "pitted surface", "rolled-in scale", "scratches"]
 RECALL = [0.93, 0.81, 0.99, 0.88, 0.74, 0.96]
@@ -250,9 +249,8 @@ def main() -> None:
     for path in figkit.render(OUT, "card", card, outputs=figkit.CARD):
         print(path.relative_to(ROOT))
     # A paper column: the fit as a PDF of 3.5 in, the width of one column in two-column layouts.
-    column = figkit.Output("pdf", width=PAPER_WIDTH)
     for path in figkit.render(
-        PAPER, "formula", lambda theme: formula(theme, PAPER_WIDTH), outputs=(column,)
+        PAPER, "formula", lambda theme: formula(theme, figkit.COLUMN_WIDTH), outputs=figkit.COLUMN
     ):
         print(path.relative_to(ROOT))
     style = figkit.load_style(STYLE / "tokens.json")

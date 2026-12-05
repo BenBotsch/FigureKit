@@ -46,7 +46,7 @@ every run, and checks them in CI.
 - **Reproducible.** The same figure gives byte-identical SVGs on Linux and Windows, without date
   or version, so diffs show only real changes.
 - **Print and papers.** `PDF` writes a transparent PDF with the fonts embedded as subsets, so
-  the text stays selectable; `Output("pdf", width=3.5)` fits a paper column.
+  the text stays selectable; `COLUMN` and `TWO_COLUMNS` fit paper columns.
 - **Two languages.** Website figures come without title in every language, German numbers
   included, with a `figures.json` of titles and alt texts.
 - **Checked in CI.** `figkit check` fails on missing theme or language pairs, opaque backgrounds,
@@ -237,10 +237,15 @@ with figkit.styled(figkit.DARK):
 | `PHOTO` | transparent WebP and PNG, for images and overlays |
 | `CARD` | opaque 1200 x 630 PNG for Open Graph; draw on `CARD_INCHES` |
 | `PDF` | transparent PDF on the 6.4 in canvas, fonts embedded as subsets so the text stays selectable |
+| `COLUMN` | the same PDF on one paper column of 3.5 in (`COLUMN_WIDTH`) |
+| `TWO_COLUMNS` | the same PDF across two paper columns of 7.16 in (`TWO_COLUMNS_WIDTH`) |
 
-For a paper column, write `figkit.Output("pdf", width=3.5)` and check it with `--any-width`;
+The paper widths fit IEEE, Nature and Elsevier: one column is 3.5 in, 89 mm or 90 mm there, two
+columns 7.16 in, 183 mm or 190 mm, and the narrowest is used, so no figure gets enlarged. A
+drawing wider than the column narrows while its text keeps its size. Check such figures with
+`figkit check --width 3.5` or `--width 7.16`;
 [`docs/examples/paper/formula.pdf`](docs/examples/paper/formula.pdf) is the fit of the gallery
-drawn that way.
+drawn with `COLUMN`.
 PDFs are byte-identical between runs, without date or producer.
 
 ## Figures for a website
@@ -355,7 +360,8 @@ figure uses it.
 ## Command line
 
 ```sh
-figkit check [DIRECTORY ...] [--a11y] [--css CSS] [--style TOKENS] [--opaque NAME] [--any-width]
+figkit check [DIRECTORY ...] [--a11y] [--css CSS] [--style TOKENS] [--opaque NAME]
+             [--any-width | --width INCHES]
 figkit init [--tokens TOKENS] [--css CSS]
 figkit style preview [DIRECTORY] [--style TOKENS]
 figkit style migrate TOKENS [--output PATH]
@@ -378,6 +384,7 @@ writes to `--output`; a file in version 2 stays as it is.
 | `--style TOKENS` | Style that wrote the figures; overrides `[tool.figkit]`. |
 | `--opaque NAME` | Figure that is opaque on purpose; repeatable, default `card`. |
 | `--any-width` | Does not require the fixed canvas width of web figures. |
+| `--width INCHES` | Requires this canvas width instead of 6.4 in, such as 3.5 for `COLUMN`. |
 | `--a11y` | Checks the colours of the style: text contrast (WCAG), the separation of neighbouring series under protanopia, deuteranopia and normal vision, and an evenly stepped ramp. Works without a directory. |
 
 The exit code is 1 on any problem:

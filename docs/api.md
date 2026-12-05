@@ -16,7 +16,7 @@ Every name in `figkit.__all__`, by area. A test keeps this table and `__all__` e
 | Area | Names |
 | --- | --- |
 | Render | `render`, `Draw`, `page`, `page_entry`, `write_manifest`, `save`, `path_for`, `canvas`, `styled`, `headless` |
-| Outputs | `Output`, `WEB`, `PHOTO`, `CARD`, `PDF`, `SVG`, `PNG`, `WEB_WIDTH`, `CARD_INCHES`, `RASTER_DPI` |
+| Outputs | `Output`, `WEB`, `PHOTO`, `CARD`, `PDF`, `COLUMN`, `TWO_COLUMNS`, `SVG`, `PNG`, `WEB_WIDTH`, `CARD_INCHES`, `COLUMN_WIDTH`, `TWO_COLUMNS_WIDTH`, `RASTER_DPI` |
 | Helpers | `title`, `legend_top`, `grid`, `percent`, `category_axis`, `mono`, `mono_ticks`, `value`, `bar_labels`, `reference_line`, `line_labels`, `band`, `error_bars`, `callout`, `small_multiples`, `ramp_cmap`, `ink_on`, `hex_colour` |
 | Languages | `Caption`, `language`, `localize`, `number` |
 | Style | `Theme`, `Typography`, `Style`, `StyleError`, `load_style`, `parse_style`, `DEFAULT`, `LIGHT`, `DARK`, `THEMES`, `TYPE`, `tokens`, `rc`, `register_fonts` |
@@ -34,8 +34,8 @@ dataclass is not a breaking change.
   rest of that major version. Version 1, the format before 0.4, is no longer read since 1.0; see
   [Tokens of version 1](#tokens-of-version-1).
 - **`[tool.figkit]`.** The keys `tokens` and `css` keep their meaning.
-- **Command line.** `figkit check` with `--opaque`, `--any-width`, `--a11y`, `--css` and
-  `--style`, `figkit init` with `--tokens` and `--css`, `figkit style preview` with `--style`, and
+- **Command line.** `figkit check` with `--opaque`, `--any-width`, `--width`, `--a11y`, `--css`
+  and `--style`, `figkit init` with `--tokens` and `--css`, `figkit style preview` with `--style`, and
   `figkit style migrate` with `--output`.
   Exit code 0 means the check passed, 1 that it found problems.
 - **File names.** `path_for` decides them, `<name>[.<language>][-<theme>].<format>`; they stay.

@@ -8,6 +8,10 @@ section of that version.
 
 ### Added
 
+- `COLUMN` and `TWO_COLUMNS` write PDFs on one paper column of 3.5 in and across two of
+  7.16 in, the narrowest widths of IEEE, Nature and Elsevier; `COLUMN_WIDTH` and
+  `TWO_COLUMNS_WIDTH` give them for drawing. `figkit check --width INCHES` checks such figures
+  instead of `--any-width`.
 - `figkit style migrate` rewrites a tokens file of version 1 in version 2, as `docs/api.md`
   describes, and keeps the original as `<file>.bak`. The error for version 1 names the command.
 

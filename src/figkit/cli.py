@@ -1,6 +1,7 @@
 """Command line: ``figkit check``, ``figkit init``, ``figkit style preview`` and ``migrate``."""
 
 import argparse
+import math
 import sys
 import warnings
 from collections.abc import Sequence
@@ -44,10 +45,17 @@ def _run(argv: Sequence[str] | None) -> int:
         metavar="NAME",
         help="figure that is opaque on purpose (repeatable, default: card)",
     )
-    checker.add_argument(
+    widths = checker.add_mutually_exclusive_group()
+    widths.add_argument(
         "--any-width",
         action="store_true",
         help="do not require the fixed canvas width of web figures",
+    )
+    widths.add_argument(
+        "--width",
+        type=_inches,
+        metavar="INCHES",
+        help=f"canvas width the figures must have instead of {WEB_WIDTH} in, such as 3.5",
     )
     checker.add_argument(
         "--a11y",
@@ -127,6 +135,18 @@ def _run(argv: Sequence[str] | None) -> int:
     return _check(parser, args)
 
 
+def _inches(value: str) -> float:
+    """A positive, finite width in inches for ``--width``."""
+    try:
+        inches = float(value)
+    except ValueError:
+        inches = math.nan
+    if not math.isfinite(inches) or inches <= 0:
+        msg = f"{value!r} is not a positive width in inches"
+        raise argparse.ArgumentTypeError(msg)
+    return inches
+
+
 def _init(tokens: Path, css: Path | None) -> int:
     try:
         written = init(Path.cwd(), tokens, css)
@@ -204,7 +224,7 @@ def _check(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         problems = check(
             directory,
             opaque=args.opaque or ("card",),
-            width=None if args.any_width else WEB_WIDTH,
+            width=None if args.any_width else (args.width or WEB_WIDTH),
             style=style,
         )
         for problem in problems:

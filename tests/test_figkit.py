@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 from matplotlib.figure import Figure
-from matplotlib.text import Annotation
+from matplotlib.text import Annotation, Text
 from PIL import Image
 
 import figkit
@@ -125,6 +125,61 @@ def test_check_reports_a_pdf_off_the_canvas(tmp_path: Path) -> None:
     assert any("pt wide, the canvas is 460.8 pt" in p for p in check(tmp_path))
     assert check(tmp_path, width=3.5) == []
     assert check(tmp_path, width=None) == []
+
+
+@pytest.mark.parametrize(
+    ("outputs", "width"), [(figkit.COLUMN, 3.5), (figkit.TWO_COLUMNS, 7.16)], ids=["one", "two"]
+)
+def test_paper_columns_keep_the_text_size(
+    tmp_path: Path, outputs: tuple[figkit.Output, ...], width: float
+) -> None:
+    with figkit.styled(figkit.LIGHT):
+        figure = chart(figkit.LIGHT, 6.4)
+        figure.draw_without_rendering()
+        sizes = sorted(
+            float(t.get_fontsize()) for t in figure.findobj(Text) if t.get_text().strip()
+        )
+
+        path = figkit.save(figure, tmp_path / "chart.pdf", outputs[0])
+
+    box = re.search(rb"/MediaBox \[\s*([\d.-]+)\s+[\d.-]+\s+([\d.-]+)", path.read_bytes())
+    assert box is not None
+    assert float(box.group(2)) - float(box.group(1)) == pytest.approx(width * 72, abs=0.1)
+    after = sorted(float(t.get_fontsize()) for t in figure.findobj(Text) if t.get_text().strip())
+    assert after == sizes
+    assert min(after) >= figkit.TYPE.minimum
+    plt.close(figure)
+
+
+def test_check_width_checks_paper_columns(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    figkit.render(tmp_path, "column", chart, outputs=figkit.COLUMN)
+
+    assert main(["check", str(tmp_path), "--width", "3.5"]) == 0
+    assert main(["check", str(tmp_path), "--width", "7.16"]) == 1
+    assert "252 pt wide, the canvas is 515.52 pt" in capsys.readouterr().err
+    assert main(["check", str(tmp_path)]) == 1
+
+
+@pytest.mark.parametrize("value", ["0", "-3.5", "wide", "nan", "inf"])
+def test_check_width_must_be_a_positive_number(
+    value: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exit_:
+        main(["check", "--a11y", "--width", value])
+
+    assert exit_.value.code == 2
+    assert "not a positive width in inches" in capsys.readouterr().err
+
+
+def test_check_width_and_any_width_exclude_each_other(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit):
+        main(["check", str(tmp_path), "--any-width", "--width", "3.5"])
+
+    assert "not allowed with argument" in capsys.readouterr().err
 
 
 def test_embedded_images_do_not_depend_on_the_png_compression(

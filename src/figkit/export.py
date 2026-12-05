@@ -73,6 +73,13 @@ WEB = (SVG, PNG)
 # Papers and print: vector graphics with the fonts embedded as subsets, so the text stays
 # selectable. For a narrower column, write Output("pdf", width=...) and check with that width.
 PDF = Output("pdf", width=WEB_WIDTH)
+# Paper columns. One column is 3.5 in at IEEE, 89 mm at Nature and 90 mm at Elsevier; two columns
+# take the narrowest of 7.16 in (IEEE), 183 mm (Nature) and 190 mm (Elsevier), so the figure fits
+# each of them without being enlarged. Text keeps its size: the drawing narrows instead.
+COLUMN_WIDTH = 3.5
+TWO_COLUMNS_WIDTH = 7.16
+COLUMN = (Output("pdf", width=COLUMN_WIDTH),)
+TWO_COLUMNS = (Output("pdf", width=TWO_COLUMNS_WIDTH),)
 # Photographs and heatmaps over images: SVG would embed them as a large raster anyway.
 PHOTO = (Output("webp", width=WEB_WIDTH, dpi=RASTER_DPI), PNG)
 # Open Graph and LinkedIn previews are opaque and exactly 1200 x 630 pixels.
