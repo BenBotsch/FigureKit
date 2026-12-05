@@ -33,7 +33,7 @@ dataclass is not a breaking change.
   format that needs other files gets a new `version`; figkit then still reads version 2 for the
   rest of that major version. Version 1, the format before 0.4, is no longer read since 1.0; see
   [Tokens of version 1](#tokens-of-version-1).
-- **`[tool.figkit]`.** The keys `tokens`, `css` and `config` keep their meaning.
+- **`[tool.figkit]`.** The keys `tokens` and `css` keep their meaning.
 - **Command line.** `figkit check` with `--opaque`, `--any-width`, `--a11y`, `--css` and
   `--style`, `figkit init` with `--tokens` and `--css`, `figkit style preview` with `--style`, and
   `figkit style migrate` with `--output`.
