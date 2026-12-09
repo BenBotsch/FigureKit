@@ -6,6 +6,8 @@ section of that version.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
 ### Added
 
 - `COLUMN` and `TWO_COLUMNS` write PDFs on one paper column of 3.5 in and across two of
@@ -246,7 +248,8 @@ section of that version.
   label of a vertical reference line goes on either side.
 - `figkit check` for light/dark pairs, transparency and file sizes.
 
-[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/BenBotsch/FigureKit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/BenBotsch/FigureKit/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/BenBotsch/FigureKit/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/BenBotsch/FigureKit/compare/v0.7.0...v0.8.0
