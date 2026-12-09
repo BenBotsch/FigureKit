@@ -60,7 +60,10 @@ def _run(argv: Sequence[str] | None) -> int:
     checker.add_argument(
         "--a11y",
         action="store_true",
-        help="check the contrast of text, the colour-blind separation of series and the ramp",
+        help=(
+            "check the contrast of text, the colour-blind separation of series and the ramp, "
+            "in the style and in the SVGs of the directories"
+        ),
     )
     checker.add_argument(
         "--css",
@@ -226,6 +229,7 @@ def _check(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             opaque=args.opaque or ("card",),
             width=None if args.any_width else (args.width or WEB_WIDTH),
             style=style,
+            a11y=args.a11y,
         )
         for problem in problems:
             print(f"{directory / problem}", file=sys.stderr)

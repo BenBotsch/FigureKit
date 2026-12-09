@@ -12,6 +12,7 @@ from pathlib import Path
 from PIL import Image
 
 from figkit import manifest
+from figkit.access import check_figure
 from figkit.export import RASTER_DPI, WEB_WIDTH
 from figkit.theme import DEFAULT, Style
 
@@ -44,6 +45,7 @@ def check(
     opaque: Iterable[str] = ("card",),
     width: float | None = WEB_WIDTH,
     style: Style | None = None,
+    a11y: bool = False,
 ) -> list[str]:
     """Problems of the figures in ``directory``; an empty list means it passes.
 
@@ -56,6 +58,8 @@ def check(
             all of them with the same text size; ``None`` skips the check.
         style: Style that named the files; each file of a theme with a pair needs the file of
             that pair. By default the bundled style.
+        a11y: Also check the colours that each SVG uses with
+            :func:`figkit.access.check_figure`, against the theme of its file name.
 
     Returns:
         One message per problem, with the file it concerns.
@@ -80,11 +84,19 @@ def check(
             continue
         if path.suffix == ".svg":
             found = _svg_problems(path, width)
+            if a11y:
+                try:
+                    found += check_figure(path, style.theme(theme))
+                except ValueError as error:
+                    # A broken file is a problem of the directory, not a crash of the check.
+                    found.append(str(error).removeprefix(f"{path.name}: "))
         elif path.suffix == ".pdf":
             found = _pdf_problems(path, width)
         else:
             found = _raster_problems(path, width)
         problems += [f"{path.name}: {problem}" for problem in found]
+    if a11y and not any(p.suffix == ".svg" for p in files):
+        problems.append("*.svg: none, so --a11y cannot check the colours of the figures")
     problems += _language_problems(files, style)
     problems += _manifest_problems(directory, names, [t.name for t in style.themes])
     return problems

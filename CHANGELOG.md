@@ -14,6 +14,10 @@ section of that version.
   instead of `--any-width`.
 - `figkit style migrate` rewrites a tokens file of version 1 in version 2, as `docs/api.md`
   describes, and keeps the original as `<file>.bak`. The error for version 1 names the command.
+- `figkit check --a11y DIRECTORY` also checks the rendered SVGs, a new check of a minor version:
+  each text colour needs 4.5:1 on the page or on a fill of the figure, and series colours of the
+  theme drawn in one figure need the separation of `--a11y`, now for every pair. A directory
+  without SVG fails with `--a11y`.
 
 ## [1.0.0] - 2026-12-05
 

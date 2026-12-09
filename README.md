@@ -385,7 +385,7 @@ writes to `--output`; a file in version 2 stays as it is.
 | `--opaque NAME` | Figure that is opaque on purpose; repeatable, default `card`. |
 | `--any-width` | Does not require the fixed canvas width of web figures. |
 | `--width INCHES` | Requires this canvas width instead of 6.4 in, such as 3.5 for `COLUMN`. |
-| `--a11y` | Checks the colours of the style: text contrast (WCAG), the separation of neighbouring series under protanopia, deuteranopia and normal vision, and an evenly stepped ramp. Works without a directory. |
+| `--a11y` | Checks the colours of the style: text contrast (WCAG), the separation of neighbouring series under protanopia, deuteranopia and normal vision, and an evenly stepped ramp. Works without a directory. With directories it also checks each SVG: every text colour needs 4.5:1 on the page or on a fill, and series drawn together need the same separation. |
 
 The exit code is 1 on any problem:
 

@@ -12,11 +12,20 @@ Three rules, checked in every theme against every page colour the theme is meant
 
 Series below 3:1 against the page are allowed, because figures label such marks directly; see
 ``docs/style-guide.md``. Alt texts are checked with the manifest by :func:`figkit.check.check`.
+:func:`check_figure` applies the rules for text and series to the colours of a rendered SVG.
 """
 
+import base64
+import io
 import itertools
 import math
+import re
 from collections.abc import Sequence
+from pathlib import Path
+from typing import cast
+from xml.etree import ElementTree
+
+from PIL import Image
 
 from figkit.theme import DEFAULT, Style, Theme
 
@@ -142,3 +151,97 @@ def _theme_problems(theme: Theme) -> list[str]:
             if abs(step) < RAMP_STEP
         ]
     return problems
+
+
+# A colour in the style attribute of an SVG element, such as ``fill: #1d1e22``.
+_STYLE_COLOUR = re.compile(r"(fill|stroke):\s*(#[0-9a-fA-F]{6})\b")
+_XLINK = "{http://www.w3.org/1999/xlink}href"
+# Pixels of embedded images up to this many colours count as fills; more come from a photograph,
+# whose every colour would make any text pass, so its pixels are sampled down to that number.
+_IMAGE_COLOURS = 4096
+
+
+def check_figure(path: Path, theme: Theme) -> list[str]:
+    """Accessibility problems of the colours in one SVG of figkit; an empty list means it passes.
+
+    Two rules apply to the colours the file actually uses:
+
+    * Text reaches 4.5:1 against every page of ``theme``, or against at least one fill of the
+      figure, such as a bar or the pixels of a heatmap. Which mark a text lies on is not
+      known, so a text on a fill passes if any fill gives it the contrast.
+    * Colours of ``theme.series`` drawn together stay apart under protanopia, deuteranopia and
+      normal vision, every pair and not only neighbouring slots.
+
+    Raises:
+        ValueError: If the file is not an SVG.
+        OSError: If the file cannot be read.
+    """
+    try:
+        # The files are figures of the project; expat refuses exponential entity expansion.
+        root = ElementTree.parse(path).getroot()
+    except ElementTree.ParseError as error:
+        msg = f"{path.name}: not an SVG, {error}"
+        raise ValueError(msg) from error
+    texts: set[str] = set()
+    fills: set[str] = set()
+    marks: set[str] = set()
+    _collect(root, False, texts, fills, marks)
+    fills |= _image_colours(root)
+    problems = []
+    for colour in sorted(texts):
+        low = min(theme.pages, key=lambda page: contrast(colour, page))
+        ratio = contrast(colour, low)
+        if ratio >= TEXT_CONTRAST or any(contrast(colour, f) >= TEXT_CONTRAST for f in fills):
+            continue
+        problems.append(
+            f"text {colour} has {ratio:.2f}:1 on {low} and less on every fill, "
+            f"needs {TEXT_CONTRAST:g}:1"
+        )
+    series = [c for c in theme.series if c.lower() in marks]
+    for a, b in itertools.combinations(series, 2):
+        pair = f"series {a} and {b}"
+        for vision in _SIMULATION:
+            gap = distance(a, b, vision)
+            if gap < CVD_FLOOR:
+                problems.append(f"{pair} are {gap:.1f} apart with {vision}, need {CVD_FLOOR:g}")
+        gap = distance(a, b)
+        if gap < NORMAL_FLOOR:
+            problems.append(f"{pair} are {gap:.1f} apart, need {NORMAL_FLOOR:g}")
+    return problems
+
+
+def _collect(
+    element: ElementTree.Element, in_text: bool, texts: set[str], fills: set[str], marks: set[str]
+) -> None:
+    """Sort the colours below ``element`` into text, fills and all colours of marks."""
+    in_text = in_text or element.get("id", "").startswith("text_")
+    for kind, found in _STYLE_COLOUR.findall(element.get("style", "")):
+        colour = found.lower()
+        if in_text:
+            if kind == "fill":
+                texts.add(colour)
+            continue
+        marks.add(colour)
+        if kind == "fill":
+            fills.add(colour)
+    for child in element:
+        _collect(child, in_text, texts, fills, marks)
+
+
+def _image_colours(root: ElementTree.Element) -> set[str]:
+    """Colours of the opaque pixels of the PNGs embedded in the SVG."""
+    colours: set[str] = set()
+    for element in root.iter():
+        href = element.get(_XLINK) or element.get("href") or ""
+        if not href.startswith("data:image/png;base64,"):
+            continue
+        data = base64.b64decode(href.removeprefix("data:image/png;base64,"))
+        with Image.open(io.BytesIO(data)) as image:
+            rgba = image.convert("RGBA")
+        if rgba.width * rgba.height > _IMAGE_COLOURS:
+            rgba.thumbnail((64, 64), Image.Resampling.NEAREST)
+        for _, pixel in rgba.getcolors(_IMAGE_COLOURS) or []:
+            r, g, b, alpha = cast("tuple[int, int, int, int]", pixel)
+            if alpha == 255:
+                colours.add(f"#{r:02x}{g:02x}{b:02x}")
+    return colours
