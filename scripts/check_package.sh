@@ -3,6 +3,7 @@
 #
 # Run after `uv build`: `bash scripts/check_package.sh`. The environment holds only the wheel and
 # its dependencies, so the test sees what a project that installs the tag gets, not src/.
+# UV_PYTHON picks the Python version, default 3.12.
 set -euo pipefail
 shopt -s nullglob
 
@@ -15,7 +16,7 @@ fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-uv venv --quiet --python 3.12 "$work/env"
+uv venv --quiet --python "${UV_PYTHON:-3.12}" "$work/env"
 uv pip install --quiet --python "$work/env" "${wheels[0]}"
 
 # bin/ on Linux and macOS, Scripts/ on Windows.

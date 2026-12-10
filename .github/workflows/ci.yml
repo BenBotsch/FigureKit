@@ -12,7 +12,10 @@ jobs:
       matrix:
         # Windows too: the SVGs must be byte-identical on every platform, LF line ends included.
         os: [ubuntu-24.04, windows-2025]
+        python: ["3.12", "3.13"]
     runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -33,3 +36,13 @@ jobs:
       - run: uv build
       - run: bash scripts/check_package.sh
         shell: bash
+
+  # The lower bounds of the dependencies in pyproject.toml, which uv.lock never installs.
+  lowest:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.12
+      - run: uv pip install --resolution lowest-direct --editable . pytest==8.3.0 fonttools==4.55.0
+      - run: uv run --no-sync pytest
