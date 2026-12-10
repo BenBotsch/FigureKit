@@ -146,16 +146,17 @@ figkit.line_labels(ax, ends, theme)  # moves labels apart where lines end close 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/examples/heatmap-dark.svg">
-  <img src="docs/examples/heatmap.svg" alt="Confusion matrix of true against predicted class on the sequential ramp." width="60%">
+  <img src="docs/examples/heatmap.svg" alt="Confusion matrix of true against predicted class on the sequential ramp, with counts in the cells and a colour bar in percent." width="60%">
 </picture>
 
 ```python
-cmap = figkit.ramp_cmap(theme)
-ax.imshow(rates, cmap=cmap, vmin=0, vmax=1)
-for (i, j), count in np.ndenumerate(counts):
-    cell = figkit.hex_colour(cmap(rates[i, j]))
-    figkit.value(ax, j, i, str(count), theme, ha="center", va="center", color=figkit.ink_on(cell))
+image = figkit.heatmap(ax, rates, theme, rows=names, columns=names, labels=counts, limits=(0, 1))
+bar = figkit.colour_bar(image, theme, "share of the true class")
+figkit.percent(bar.ax)
 ```
+
+Without `labels` the cells show the values in `fmt`, by default `{:.2f}`. Cells with NaN stay
+empty.
 
 </details>
 

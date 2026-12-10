@@ -6,6 +6,12 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `heatmap` draws a matrix on the sequential ramp with a readable value in every cell, names of
+  rows and columns and empty cells for NaN. `colour_bar` adds the scale of its colours. The
+  confusion matrix of the gallery uses both.
+
 ## [1.1.0] - 2026-12-09
 
 ### Added

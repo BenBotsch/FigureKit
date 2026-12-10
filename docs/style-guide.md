@@ -13,7 +13,7 @@ Decide what the figure has to show before drawing it.
 | Compare a few values | Horizontal bars, sorted, with the value at the end of each bar |
 | A value with its uncertainty | Dot with an interval line |
 | Change over time or training | Line with the final value labelled at its end |
-| Two categories against each other | Heatmap on the sequential ramp, counts in the cells |
+| Two categories against each other | Heatmap on the sequential ramp, counts in the cells (`figkit.heatmap`) |
 | A process or architecture | Boxes and arrows in `ink` and `muted`; colour only for groups |
 
 Two measures with different units go into two charts. Never use a second y-axis.

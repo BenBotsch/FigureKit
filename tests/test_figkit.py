@@ -555,3 +555,92 @@ def test_new_helpers_render_within_the_canvas(tmp_path: Path) -> None:
     paths = figkit.render(tmp_path, "multiples", draw)
     assert len(paths) == 4
     assert check(tmp_path) == []
+
+
+def test_heatmap_writes_readable_values_and_names() -> None:
+    figure, ax = plt.subplots()
+    image = figkit.heatmap(
+        ax, [[0.0, 0.25], [0.5, 1.0]], figkit.LIGHT, rows=["a", "b"], columns=["c", "d"]
+    )
+
+    assert [t.get_text() for t in ax.texts] == ["0.00", "0.25", "0.50", "1.00"]
+    assert [t.get_position() for t in ax.texts] == [(0, 0), (1, 0), (0, 1), (1, 1)]
+    assert (ax.texts[0].get_color(), ax.texts[3].get_color()) == (figkit.LIGHT.ink, "#ffffff")
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["a", "b"]
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["c", "d"]
+    assert image.get_clim() == (0, 1)
+    plt.close(figure)
+
+
+def test_heatmap_takes_labels_and_limits_and_leaves_nan_empty() -> None:
+    figure, (left, right) = plt.subplots(1, 2)
+    image = figkit.heatmap(
+        left, [[0.2, np.nan]], figkit.DARK, labels=[[12, 0]], limits=(0, 1), fmt=None
+    )
+    figkit.heatmap(right, [[3, 3]], figkit.DARK, fmt=None)
+
+    assert [t.get_text() for t in left.texts] == ["12"]
+    assert image.get_clim() == (0, 1)
+    assert not right.texts
+    assert len(left.get_xticks()) == len(left.get_yticks()) == 0
+    plt.close(figure)
+
+
+def test_heatmap_takes_names_as_an_array() -> None:
+    figure, ax = plt.subplots()
+    names: Any = np.array(["a", "b"])
+    figkit.heatmap(ax, np.eye(2), figkit.LIGHT, rows=names, columns=names)
+
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["a", "b"]
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["a", "b"]
+    plt.close(figure)
+
+
+@pytest.mark.parametrize(
+    ("values", "options", "message"),
+    [
+        ([1, 2], {}, "needs a matrix"),
+        ([[np.nan]], {}, "finite value"),
+        ([[1, 2]], {"labels": [["a"]]}, "labels have the shape"),
+        ([[1, 2]], {"rows": ["a", "b"]}, "2 names for 1 rows"),
+        ([[1, 2]], {"columns": ["a"]}, "1 names for 2 columns"),
+    ],
+)
+def test_heatmap_rejects_what_does_not_fit(
+    values: Any, options: dict[str, Any], message: str
+) -> None:
+    figure, ax = plt.subplots()
+    with pytest.raises(ValueError, match=message):
+        figkit.heatmap(ax, values, figkit.LIGHT, **options)
+    plt.close(figure)
+
+
+def test_colour_bar_is_as_high_as_the_cells() -> None:
+    figure, ax = plt.subplots(figsize=(3, 5))
+    image = figkit.heatmap(ax, np.eye(3), figkit.LIGHT)
+    bar = figkit.colour_bar(image, figkit.LIGHT, "share")
+    figure.draw_without_rendering()
+
+    cells, scale = ax.get_window_extent(), bar.ax.get_window_extent()
+    assert (scale.y0, scale.y1) == pytest.approx((cells.y0, cells.y1))
+    assert scale.x0 > cells.x1
+    assert bar.ax.get_ylabel() == "share"
+    plt.close(figure)
+
+
+def test_heatmap_with_colour_bar_renders_in_german(tmp_path: Path) -> None:
+    drawn: list[Figure] = []
+
+    def draw(code: str, theme: figkit.Theme) -> Figure:
+        figure, ax = plt.subplots(figsize=(4, 3))
+        figkit.colour_bar(figkit.heatmap(ax, [[0.0, 0.5], [0.5, 1.0]], theme), theme)
+        drawn.append(figure)
+        return figure
+
+    text = {code: figkit.Caption("Matrix", "A matrix.") for code in ("de", "en")}
+    figkit.write_manifest(tmp_path, [figkit.page(tmp_path, "m", draw, text)])
+
+    assert check(tmp_path) == []
+    labels = [{t.get_text() for ax in f.axes for t in ax.findobj(Text)} for f in drawn]
+    assert any("0,50" in found and "0,2" in found for found in labels)
+    assert any("0.50" in found and "0.2" in found for found in labels)

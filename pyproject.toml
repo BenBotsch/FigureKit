@@ -84,7 +84,7 @@ strict = true
 files = ["src", "tests", "scripts"]
 
 [[tool.mypy.overrides]]
-module = ["fontTools.*"]
+module = ["fontTools.*", "mpl_toolkits.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

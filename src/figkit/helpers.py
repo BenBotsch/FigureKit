@@ -7,12 +7,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.collections import PolyCollection
+from matplotlib.colorbar import Colorbar
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.container import BarContainer, ErrorbarContainer
 from matplotlib.figure import Figure
+from matplotlib.image import AxesImage
 from matplotlib.legend import Legend
 from matplotlib.text import Annotation, Text
 from matplotlib.ticker import PercentFormatter
+from mpl_toolkits.axes_grid1 import make_axes_locatable
 
 from figkit.export import WEB_WIDTH
 from figkit.language import headless, localize
@@ -266,9 +269,105 @@ def _start(group: Sequence[int], wanted: Sequence[float], spacing: float) -> flo
 def ramp_cmap(theme: Theme) -> LinearSegmentedColormap:
     """Colormap of the sequential ramp of ``theme``, from low to high, for heatmaps.
 
-    Pair it with :func:`ink_on` and :func:`hex_colour` for values on the cells.
+    :func:`heatmap` draws with it. Pair it with :func:`ink_on` and :func:`hex_colour` for values
+    on the cells of other drawings.
     """
     return LinearSegmentedColormap.from_list(f"ramp-{theme.name}", theme.ramp)
+
+
+def heatmap(
+    ax: Axes,
+    values: Any,
+    theme: Theme,
+    *,
+    rows: Sequence[str] | None = None,
+    columns: Sequence[str] | None = None,
+    labels: Any = None,
+    fmt: str | None = "{:.2f}",
+    limits: tuple[float, float] | None = None,
+) -> AxesImage:
+    """Matrix on the sequential ramp with a value in every cell, such as a confusion matrix.
+
+    Values formatted with ``fmt`` follow the language of the figure, ``0,93`` in German. The text
+    of a cell is dark or white, whichever reads better on its colour. Cells that are not finite,
+    such as NaN, stay empty.
+
+    Args:
+        ax: Axes to draw on; the cells are square unless ``ax.set_aspect("auto")`` follows.
+        values: Matrix that the colours show, the first row at the top.
+        theme: Theme of the figure.
+        rows: Names of the rows; without them the axis has no ticks.
+        columns: Names of the columns; without them the axis has no ticks.
+        labels: Matrix of texts for the cells instead of the values, such as counts on a matrix
+            of rates. They stay as given.
+        fmt: Format of the values, ``None`` for cells without text.
+        limits: Values at the two ends of the ramp, by default the lowest and the highest value.
+            Figures that are compared need the same limits.
+
+    Returns:
+        The image, for :func:`colour_bar`.
+
+    Raises:
+        ValueError: If ``values`` is not a matrix with a finite value, or if ``labels``, ``rows``
+            or ``columns`` do not fit its shape.
+    """
+    matrix = np.ma.masked_invalid(np.asarray(values, dtype=float))
+    if matrix.ndim != 2 or matrix.count() == 0:
+        msg = f"a heatmap needs a matrix with a finite value, got the shape {matrix.shape}"
+        raise ValueError(msg)
+    texts = None if labels is None else np.asarray(labels, dtype=object)
+    if texts is not None and texts.shape != matrix.shape:
+        msg = f"labels have the shape {texts.shape}, the values {matrix.shape}"
+        raise ValueError(msg)
+    for kind, names, count in (
+        ("rows", rows, matrix.shape[0]),
+        ("columns", columns, matrix.shape[1]),
+    ):
+        if names is not None and len(names) != count:
+            msg = f"{len(names)} names for {count} {kind}"
+            raise ValueError(msg)
+
+    low, high = limits if limits is not None else (float(matrix.min()), float(matrix.max()))
+    cmap = ramp_cmap(theme)
+    image = ax.imshow(matrix, cmap=cmap, vmin=low, vmax=high)
+    for (i, j), number in np.ndenumerate(matrix.filled(np.nan)):
+        if np.isnan(number) or (texts is None and fmt is None):
+            continue
+        text = str(texts[i, j]) if texts is not None else localize(str(fmt).format(number))
+        ink = ink_on(hex_colour(tuple(cmap(image.norm(number)))))
+        value(ax, j, i, text, theme, ha="center", va="center", color=ink)
+    # Names may come as an array or a pandas index, which have no truth value.
+    across, down = (list(names) if names is not None else [] for names in (columns, rows))
+    ax.set_xticks(range(len(across)), across)
+    ax.set_yticks(range(len(down)), down)
+    ax.tick_params(length=0)
+    ax.spines[:].set_visible(False)
+    return image
+
+
+def colour_bar(image: AxesImage, theme: Theme, label: str | None = None) -> Colorbar:
+    """Scale of the colours of a :func:`heatmap`, right of its axes and as high as the cells.
+
+    The ticks are numbers in mono; ``figkit.percent(bar.ax)`` writes them as percentages.
+
+    Raises:
+        ValueError: If the image is not on axes of a figure.
+    """
+    ax = image.axes
+    if ax is None or ax.figure is None:
+        msg = "the image of a colour bar must be on axes of a figure"
+        raise ValueError(msg)
+    # Axes of the divider follow the square cells, which axes cut from the figure would not.
+    side = make_axes_locatable(ax).append_axes("right", size=0.12, pad=0.12)
+    bar = ax.figure.colorbar(image, cax=side)
+    # One image instead of 256 vector strips, between which viewers show hairlines.
+    if bar.solids is not None:
+        bar.solids.set_rasterized(True)
+    bar.outline.set_visible(False)
+    side.tick_params(length=0, labelfontfamily=mono(theme))
+    if label is not None:
+        bar.set_label(label)
+    return bar
 
 
 def band(

@@ -83,26 +83,12 @@ def heatmap(theme: Theme) -> Figure:
         1 - np.eye(6, dtype=int)
     )
     rates = counts / counts.sum(axis=1, keepdims=True)
-    cmap = figkit.ramp_cmap(theme)
     names = ["Cr", "In", "Pa", "PS", "RS", "Sc"]
-    figure, ax = plt.subplots(figsize=(3.8, 3.6))
-    ax.imshow(rates, cmap=cmap, vmin=0, vmax=1)
-    for (i, j), count in np.ndenumerate(counts):
-        figkit.value(
-            ax,
-            j,
-            i,
-            str(count),
-            theme,
-            ha="center",
-            va="center",
-            color=figkit.ink_on(figkit.hex_colour(cmap(rates[i, j]))),
-        )
-    ax.set_xticks(range(6), names)
-    ax.set_yticks(range(6), names)
-    ax.tick_params(length=0)
-    for spine in ax.spines.values():
-        spine.set_visible(False)
+    figure, ax = plt.subplots(figsize=(4.4, 3.6))
+    image = figkit.heatmap(
+        ax, rates, theme, rows=names, columns=names, labels=counts, limits=(0, 1)
+    )
+    figkit.percent(figkit.colour_bar(image, theme, "share of the true class").ax)
     ax.set_xlabel("predicted")
     ax.set_ylabel("true")
     figkit.title(ax, "Confusion matrix", theme)

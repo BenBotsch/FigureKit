@@ -17,7 +17,7 @@ Every name in `figkit.__all__`, by area. A test keeps this table and `__all__` e
 | --- | --- |
 | Render | `render`, `Draw`, `page`, `page_entry`, `write_manifest`, `save`, `path_for`, `canvas`, `styled`, `headless` |
 | Outputs | `Output`, `WEB`, `PHOTO`, `CARD`, `PDF`, `COLUMN`, `TWO_COLUMNS`, `SVG`, `PNG`, `WEB_WIDTH`, `CARD_INCHES`, `COLUMN_WIDTH`, `TWO_COLUMNS_WIDTH`, `RASTER_DPI` |
-| Helpers | `title`, `legend_top`, `grid`, `percent`, `category_axis`, `mono`, `mono_ticks`, `value`, `bar_labels`, `reference_line`, `line_labels`, `band`, `error_bars`, `callout`, `small_multiples`, `ramp_cmap`, `ink_on`, `hex_colour` |
+| Helpers | `title`, `legend_top`, `grid`, `percent`, `category_axis`, `mono`, `mono_ticks`, `value`, `bar_labels`, `reference_line`, `line_labels`, `band`, `error_bars`, `callout`, `small_multiples`, `heatmap`, `colour_bar`, `ramp_cmap`, `ink_on`, `hex_colour` |
 | Languages | `Caption`, `language`, `localize`, `number` |
 | Style | `Theme`, `Typography`, `Style`, `StyleError`, `load_style`, `parse_style`, `DEFAULT`, `LIGHT`, `DARK`, `THEMES`, `TYPE`, `tokens`, `rc`, `register_fonts` |
 | Project | `Project`, `project`, `project_style` |
