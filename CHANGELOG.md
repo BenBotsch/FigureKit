@@ -21,7 +21,7 @@ section of that version.
   theme drawn in one figure need the separation of `--a11y`, now for every pair. A directory
   without SVG fails with `--a11y`.
 
-## [1.0.0] - 2026-12-05
+## [1.0.0] - 2026-12-09
 
 ### Removed
 
