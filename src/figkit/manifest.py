@@ -175,8 +175,8 @@ def write(directory: Path, entries: Sequence[Mapping[str, Any]]) -> Path:
 def load(directory: Path) -> object:
     """The parsed manifest of ``directory``, or ``None`` if it has none.
 
-    The file may be edited by hand, so the result is any JSON value; :mod:`figkit.check` checks
-    its structure.
+    The file may be edited by hand, so the result is any JSON value; :func:`contents` checks its
+    structure.
 
     Raises:
         ValueError: If the file is not valid JSON.
@@ -186,3 +186,32 @@ def load(directory: Path) -> object:
         return None
     data: object = json.loads(path.read_text(encoding="utf-8"))
     return data
+
+
+def contents(directory: Path) -> tuple[list[str], list[Any]] | None:
+    """Languages and entries of the manifest of ``directory``, or ``None`` if it has none.
+
+    The entries may still be anything; :func:`figkit.check.entry_problems` checks one.
+
+    Raises:
+        ValueError: If the file is not valid JSON or has another structure.
+    """
+    try:
+        data = load(directory)
+    except ValueError as error:
+        msg = f"{FILE}: not valid JSON, {error}"
+        raise ValueError(msg) from error
+    if data is None:
+        return None
+    if not isinstance(data, dict):
+        msg = f"{FILE}: the top level is not an object"
+        raise ValueError(msg)
+    codes = data.get("languages", [])
+    figures = data.get("figures", [])
+    if not isinstance(codes, list) or not all(isinstance(c, str) for c in codes):
+        msg = f"{FILE}: languages is not a list of codes"
+        raise ValueError(msg)
+    if not isinstance(figures, list):
+        msg = f"{FILE}: figures is not a list"
+        raise ValueError(msg)
+    return codes, figures

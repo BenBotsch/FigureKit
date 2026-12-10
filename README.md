@@ -283,6 +283,16 @@ A figure that a separate step draws, because it needs a trained model for exampl
 there with `page`. `figkit.page_entry(out, name, TEXT, figkit.PHOTO[0])` then reads its entry from
 the files, so one step can still write the manifest of all figures.
 
+`figkit embed` prints the HTML of these figures, with the alt text from the manifest:
+
+```console
+$ uv run figkit embed docs/figures/page recall --language en
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/page/recall.en-dark.svg">
+  <img src="docs/figures/page/recall.en.svg" alt="All classes above 80 % but scale.">
+</picture>
+```
+
 In German, tick labels, the values of `bar_labels` and `figkit.number` write `0,74`, `1.500` and
 `74 %`; category names and other text come from the project.
 
@@ -364,10 +374,17 @@ figure uses it.
 ```sh
 figkit check [DIRECTORY ...] [--a11y] [--css CSS] [--style TOKENS] [--opaque NAME]
              [--any-width | --width INCHES]
+figkit embed DIRECTORY [NAME ...] [--language CODE] [--base URL] [--style TOKENS]
 figkit init [--tokens TOKENS] [--css CSS]
 figkit style preview [DIRECTORY] [--style TOKENS]
 figkit style migrate TOKENS [--output PATH]
 ```
+
+`embed` prints the `<picture>` of the figures called `NAME`, or of all, from the `figures.json` in
+`DIRECTORY`. `--language` is needed if the manifest has several languages. The links start with the
+path of `DIRECTORY` from the working directory, or with `--base`. The default theme of the style is
+the image and its pair the source for the other colour scheme. A missing file or alt text is an
+error.
 
 `init` writes the tokens file, default `figures/tokens.json`, and its schema unless the file
 exists, and appends `[tool.figkit]` to the `pyproject.toml` of the working directory. It stops

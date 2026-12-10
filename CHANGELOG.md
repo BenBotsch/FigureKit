@@ -6,6 +6,12 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `figkit embed DIRECTORY [NAME ...]` prints the `<picture>` of each figure in `figures.json`,
+  light and dark with the alt text, for a README or a page. `--language` picks the language,
+  `--base` the path or URL of the folder and `--style` the style.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

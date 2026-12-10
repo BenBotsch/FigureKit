@@ -1,6 +1,7 @@
-"""Command line: ``figkit check``, ``figkit init``, ``figkit style preview`` and ``migrate``."""
+"""Command line: ``figkit check``, ``embed``, ``init``, ``style preview`` and ``style migrate``."""
 
 import argparse
+import io
 import math
 import sys
 import warnings
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from figkit.access import check_style
 from figkit.check import check, check_tokens
+from figkit.embed import embed
 from figkit.export import WEB_WIDTH
 from figkit.preview import preview
 from figkit.project import init, migrate, project
@@ -79,6 +81,32 @@ def _run(argv: Sequence[str] | None) -> int:
         metavar="TOKENS",
         help="tokens file of the style that wrote the figures, such as figures/tokens.json",
     )
+    embedder = commands.add_parser(
+        "embed",
+        help="print the <picture> of each figure in figures.json, with its alt text",
+        description=(
+            "Prints HTML for a README or a page. Without --style the style comes from "
+            "[tool.figkit] in the nearest pyproject.toml, and without that it is the bundled one."
+        ),
+    )
+    embedder.add_argument("directory", type=Path, help="folder with the figures.json")
+    embedder.add_argument("names", nargs="*", metavar="NAME", help="figure to embed (default: all)")
+    embedder.add_argument(
+        "--language",
+        metavar="CODE",
+        help="language of the figures, such as de; needed if figures.json has several",
+    )
+    embedder.add_argument(
+        "--base",
+        metavar="URL",
+        help=(
+            "path or URL of the folder as the page sees it, such as /images/recall "
+            "(default: the folder from the working directory)"
+        ),
+    )
+    embedder.add_argument(
+        "--style", type=Path, metavar="TOKENS", help="tokens file of the style that wrote them"
+    )
     starter = commands.add_parser(
         "init",
         help="copy the bundled style into the project and name it in [tool.figkit]",
@@ -129,6 +157,8 @@ def _run(argv: Sequence[str] | None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.command == "embed":
+        return _embed(args)
     if args.command == "init":
         return _init(args.tokens, args.css)
     if args.command == "style" and args.action == "migrate":
@@ -148,6 +178,29 @@ def _inches(value: str) -> float:
         msg = f"{value!r} is not a positive width in inches"
         raise argparse.ArgumentTypeError(msg)
     return inches
+
+
+def _embed(args: argparse.Namespace) -> int:
+    try:
+        style = project().style() if args.style is None else load_style(args.style)
+    except (StyleError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    if not args.directory.is_dir():
+        print(f"{args.directory}: not a directory", file=sys.stderr)
+        return 1
+    try:
+        pictures = embed(args.directory, args.names, args.language, args.base, style)
+    except (OSError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    # A pipe or a file on Windows gets the ANSI code page otherwise, which lacks many characters
+    # of an alt text; HTML and Markdown are UTF-8.
+    if isinstance(sys.stdout, io.TextIOWrapper) and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
+    # The empty line ends the HTML block in Markdown.
+    print("\n\n".join(pictures))
+    return 0
 
 
 def _init(tokens: Path, css: Path | None) -> int:

@@ -126,6 +126,9 @@ A README on GitHub:
 </picture>
 ```
 
+For figures with a `figures.json`, `figkit embed <directory>` prints this HTML with the alt text of
+the manifest, so the text is written once.
+
 The portfolio (`src/components/base/Figure.astro`) reads the size from the SVG:
 
 ```astro

@@ -124,23 +124,16 @@ def _manifest_problems(directory: Path, names: set[str], modes: Sequence[str]) -
     part is reported instead of failing the check.
     """
     try:
-        data = manifest.load(directory)
+        content = manifest.contents(directory)
     except ValueError as error:
-        return [f"{manifest.FILE}: not valid JSON, {error}"]
-    if data is None:
+        return [str(error)]
+    if content is None:
         return []
-    if not isinstance(data, dict):
-        return [f"{manifest.FILE}: the top level is not an object"]
-    codes = data.get("languages", [])
-    figures = data.get("figures", [])
-    if not isinstance(codes, list) or not all(isinstance(c, str) for c in codes):
-        return [f"{manifest.FILE}: languages is not a list of codes"]
-    if not isinstance(figures, list):
-        return [f"{manifest.FILE}: figures is not a list"]
+    codes, figures = content
     problems = []
     listed: set[str] = set()
     for index, entry in enumerate(figures):
-        problems += _entry_problems(entry, index, codes, names, listed, modes)
+        problems += entry_problems(entry, index, codes, names, listed, modes)
     page_files = {n for n in names if Path(n).suffix in (".svg", ".webp")}
     problems += [
         f"{file}: not in {manifest.FILE}, so the page has no alt text for it"
@@ -149,7 +142,7 @@ def _manifest_problems(directory: Path, names: set[str], modes: Sequence[str]) -
     return problems
 
 
-def _entry_problems(
+def entry_problems(
     entry: object,
     index: int,
     codes: list[str],
