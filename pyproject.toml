@@ -1,6 +1,6 @@
 [project]
 name = "figurekit"
-version = "1.1.0"
+version = "1.2.0"
 description = "One figure style for every project: light and dark themes, transparent SVG, PNG and PDF, Bricolage Grotesque and JetBrains Mono, reproducible files."
 dynamic = ["readme"]
 license = "MIT"
