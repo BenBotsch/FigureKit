@@ -1,0 +1,10 @@
+# Hooks for other projects; the README shows how to use them.
+- id: figkit-check
+  name: figkit check
+  description: Check theme and language pairs, transparency, widths, sizes and figures.json.
+  entry: figkit check
+  language: python
+  # The check needs whole directories, which the project names in args. It always runs, since
+  # pre-commit does not match deleted files and would miss a figure that lost its pair.
+  pass_filenames: false
+  always_run: true

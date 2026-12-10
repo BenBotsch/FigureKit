@@ -28,3 +28,9 @@ repos:
         language: system
         types_or: [python, pyi]
         require_serial: true
+      # The hook that other projects install from this repository.
+      - id: validate-manifest
+        name: validate .pre-commit-hooks.yaml
+        entry: uv run --frozen pre-commit validate-manifest
+        language: system
+        files: ^\.pre-commit-hooks\.yaml$

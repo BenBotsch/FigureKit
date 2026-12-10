@@ -114,6 +114,21 @@ docs/figures/
 uv run figkit check docs/figures
 ```
 
+or before each commit with [pre-commit](https://pre-commit.com), in `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/BenBotsch/FigureKit
+    rev: v1.3.0
+    hooks:
+      - id: figkit-check
+        args: [docs/figures]
+```
+
+`args` takes the directories and options of [`figkit check`](#command-line). Use the `rev` of the
+figkit version in `uv.lock`. The hook reads the folder, so a file that is not yet in git counts as
+present; CI finds one that was forgotten.
+
 `figkit.styled(theme)` applies the style without writing files, for example in a notebook.
 
 ## Recipes

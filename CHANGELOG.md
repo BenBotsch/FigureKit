@@ -11,6 +11,8 @@ section of that version.
 - `figkit embed DIRECTORY [NAME ...]` prints the `<picture>` of each figure in `figures.json`,
   light and dark with the alt text, for a README or a page. `--language` picks the language,
   `--base` the path or URL of the folder and `--style` the style.
+- The pre-commit hook `figkit-check` runs `figkit check` before each commit, with the directories
+  and options in its `args`.
 
 ## [1.2.0] - 2026-12-10
 
