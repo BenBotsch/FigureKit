@@ -6,6 +6,11 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `figkit embed --caption` puts title and subtitle of `figures.json` above each `<picture>`, since
+  the files of `figkit.page` leave them out.
+
 ## [1.3.0] - 2026-12-10
 
 ### Added

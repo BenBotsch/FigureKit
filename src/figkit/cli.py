@@ -105,6 +105,11 @@ def _run(argv: Sequence[str] | None) -> int:
         ),
     )
     embedder.add_argument(
+        "--caption",
+        action="store_true",
+        help="put title and subtitle above each figure, whose file leaves them out",
+    )
+    embedder.add_argument(
         "--style", type=Path, metavar="TOKENS", help="tokens file of the style that wrote them"
     )
     starter = commands.add_parser(
@@ -190,7 +195,7 @@ def _embed(args: argparse.Namespace) -> int:
         print(f"{args.directory}: not a directory", file=sys.stderr)
         return 1
     try:
-        pictures = embed(args.directory, args.names, args.language, args.base, style)
+        pictures = embed(args.directory, args.names, args.language, args.base, style, args.caption)
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1

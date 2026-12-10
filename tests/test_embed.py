@@ -62,6 +62,29 @@ def test_embed_prints_a_picture_per_figure(
 
 
 @pytest.mark.parametrize(
+    ("title", "subtitle", "caption"),
+    [
+        ("A < B", {"de": "Test\n\n& mehr"}, "<strong>A &lt; B.</strong> Test &amp; mehr"),
+        ("Warum?", {"de": "Daten"}, "<strong>Warum?</strong> Daten"),
+        ("Titel", {}, "<strong>Titel</strong>"),
+        ("Titel", {"de": " "}, "<strong>Titel</strong>"),
+        ("Titel", None, "<strong>Titel</strong>"),
+    ],
+)
+def test_caption_puts_title_and_subtitle_above_the_picture(
+    folder: Path, capsys: pytest.CaptureFixture[str], title: str, subtitle: object, caption: str
+) -> None:
+    publish(folder, {**entry("a"), "title": {"de": title}, "subtitle": subtitle})
+
+    assert main(["embed", "docs/figs"]) == 0
+    picture = capsys.readouterr().out
+    assert main(["embed", "docs/figs", "--caption"]) == 0
+
+    assert picture.startswith("<picture>")
+    assert capsys.readouterr().out == f"<p>{caption}</p>\n{picture}"
+
+
+@pytest.mark.parametrize(
     ("base", "url"),
     [
         ("/images", "/images/a.de.svg"),

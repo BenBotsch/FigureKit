@@ -35,9 +35,9 @@ dataclass is not a breaking change.
   [Tokens of version 1](#tokens-of-version-1).
 - **`[tool.figkit]`.** The keys `tokens` and `css` keep their meaning.
 - **Command line.** `figkit check` with `--opaque`, `--any-width`, `--width`, `--a11y`, `--css`
-  and `--style`, `figkit embed` with `--language`, `--base` and `--style`, `figkit init` with
-  `--tokens` and `--css`, `figkit style preview` with `--style`, and `figkit style migrate` with
-  `--output`. Exit code 0 means success, 1 that the check found problems or the command failed.
+  and `--style`, `figkit embed` with `--language`, `--base`, `--caption` and `--style`, `figkit init`
+  with `--tokens` and `--css`, `figkit style preview` with `--style`, and `figkit style migrate`
+  with `--output`. Exit code 0 means success, 1 that the check found problems or the command failed.
 - **pre-commit.** The hook `figkit-check` runs `figkit check` with its `args`.
 - **File names.** `path_for` decides them, `<name>[.<language>][-<theme>].<format>`; they stay.
 

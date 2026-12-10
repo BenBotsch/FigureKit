@@ -22,6 +22,7 @@ def embed(
     language: str | None = None,
     base: str | None = None,
     style: Style | None = None,
+    caption: bool = False,
 ) -> list[str]:
     """One ``<picture>`` per figure, with the alt text and files of the manifest.
 
@@ -33,6 +34,8 @@ def embed(
             of ``directory`` from the working directory.
         style: Style that wrote the figures. The default theme is the ``<img>``, its pair the
             ``<source>``; without a pair there is only the ``<img>``.
+        caption: Put title and subtitle above the picture, since the files of
+            :func:`figkit.page` leave them out.
 
     Raises:
         ValueError: If the manifest is missing or broken, lacks a figure, the language or a file,
@@ -61,7 +64,10 @@ def embed(
     ]
     if problems:
         raise ValueError("\n".join(problems))
-    return [_picture(entry, code, modes, prefix, style) for _, entry in chosen]
+    return [
+        (_caption(entry, code) if caption else "") + _picture(entry, code, modes, prefix, style)
+        for _, entry in chosen
+    ]
 
 
 def _language(codes: list[str], language: str | None) -> str:
@@ -106,12 +112,28 @@ def _folder(directory: Path) -> str:
     return "" if relative == Path() else quote(relative.as_posix())
 
 
+def _text(text: str) -> str:
+    """``text`` as HTML on one line; an empty line would end the HTML block in Markdown."""
+    return escape(_BREAKS.sub(" ", text).strip())
+
+
+def _caption(entry: dict[str, Any], code: str) -> str:
+    """Title and subtitle as a paragraph; HTML, so that it fits a page as well as Markdown."""
+    title = _text(entry["title"][code])
+    subtitles = entry.get("subtitle")
+    subtitle = subtitles.get(code) if isinstance(subtitles, dict) else None
+    if not isinstance(subtitle, str) or not subtitle.strip():
+        return f"<p><strong>{title}</strong></p>\n"
+    stop = "" if entry["title"][code].rstrip().endswith((".", "!", "?", ":", "…")) else "."
+    return f"<p><strong>{title}{stop}</strong> {_text(subtitle)}</p>\n"
+
+
 def _picture(
     entry: dict[str, Any], code: str, modes: Sequence[str], prefix: str, style: Style
 ) -> str:
     """The HTML of one entry whose parts are checked."""
     urls = [escape(prefix + quote(entry["files"][code][mode])) for mode in modes]
-    alt = escape(_BREAKS.sub(" ", entry["alt"][code]).strip())
+    alt = _text(entry["alt"][code])
     lines = ["<picture>"]
     if len(modes) > 1:
         scheme = _scheme(style, modes[1])

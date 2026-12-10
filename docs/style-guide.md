@@ -127,7 +127,8 @@ A README on GitHub:
 ```
 
 For figures with a `figures.json`, `figkit embed <directory>` prints this HTML with the alt text of
-the manifest, so the text is written once.
+the manifest, so the text is written once. These files have no title; `--caption` puts it above them
+as text.
 
 The portfolio (`src/components/base/Figure.astro`) reads the size from the SVG:
 
