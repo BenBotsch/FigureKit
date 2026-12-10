@@ -866,6 +866,105 @@ L 152.039044 151.138
 " style="fill: none; stroke: #3d4250; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_13">
+    <!-- (a) -->
+    <g style="fill: #eceef3" transform="translate(32.580625 19.17) scale(0.09 -0.09)">
+     <defs>
+      <path id="BricolageGrotesque-SemiBold-1ce" d="M 1888 4486 
+Q 1709 4141 1581 3792 
+Q 1453 3443 1373 3110 
+Q 1293 2778 1254 2451 
+Q 1216 2125 1216 1818 
+Q 1216 1338 1299 886 
+Q 1382 435 1532 22 
+Q 1683 -390 1888 -755 
+L 1018 -755 
+Q 787 -326 646 112 
+Q 506 550 445 988 
+Q 384 1427 384 1862 
+Q 384 2291 445 2729 
+Q 506 3168 643 3609 
+Q 781 4051 1011 4486 
+L 1888 4486 
+z
+" transform="scale(0.015625)"/>
+      <path id="BricolageGrotesque-SemiBold-a3" d="M 1229 -83 
+Q 954 -83 736 22 
+Q 518 128 393 342 
+Q 269 557 269 864 
+Q 269 1126 368 1312 
+Q 467 1498 665 1616 
+Q 864 1734 1161 1814 
+Q 1459 1894 1856 1952 
+Q 2067 1984 2204 2016 
+Q 2342 2048 2409 2115 
+Q 2477 2182 2477 2317 
+Q 2477 2515 2336 2659 
+Q 2195 2803 1888 2803 
+Q 1709 2803 1539 2739 
+Q 1370 2675 1245 2537 
+Q 1120 2400 1075 2182 
+L 352 2406 
+Q 422 2656 556 2845 
+Q 691 3034 889 3168 
+Q 1088 3302 1347 3366 
+Q 1606 3430 1914 3430 
+Q 2381 3430 2678 3280 
+Q 2976 3130 3123 2813 
+Q 3270 2496 3270 1997 
+L 3270 1370 
+Q 3270 1152 3280 918 
+Q 3290 685 3309 451 
+Q 3328 218 3347 0 
+L 2624 0 
+Q 2605 173 2582 377 
+Q 2560 582 2554 794 
+L 2445 794 
+Q 2355 557 2188 355 
+Q 2022 154 1782 35 
+Q 1542 -83 1229 -83 
+z
+M 1549 512 
+Q 1677 512 1808 557 
+Q 1939 602 2067 688 
+Q 2195 774 2304 905 
+Q 2413 1037 2490 1216 
+L 2483 1798 
+L 2637 1766 
+Q 2522 1677 2365 1625 
+Q 2208 1574 2029 1548 
+Q 1850 1523 1677 1488 
+Q 1504 1453 1363 1398 
+Q 1222 1344 1139 1245 
+Q 1056 1146 1056 973 
+Q 1056 755 1193 633 
+Q 1331 512 1549 512 
+z
+" transform="scale(0.015625)"/>
+      <path id="BricolageGrotesque-SemiBold-1cf" d="M 58 4486 
+L 934 4486 
+Q 1165 4051 1302 3609 
+Q 1440 3168 1501 2729 
+Q 1562 2291 1562 1862 
+Q 1562 1427 1501 988 
+Q 1440 550 1299 112 
+Q 1158 -326 928 -755 
+L 58 -755 
+Q 262 -390 412 22 
+Q 563 435 646 886 
+Q 730 1338 730 1818 
+Q 730 2125 691 2451 
+Q 653 2778 573 3110 
+Q 493 3443 365 3792 
+Q 237 4141 58 4486 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#BricolageGrotesque-SemiBold-1ce"/>
+     <use xlink:href="#BricolageGrotesque-SemiBold-a3" transform="translate(28.90625 0)"/>
+     <use xlink:href="#BricolageGrotesque-SemiBold-1cf" transform="translate(85.40625 0)"/>
+    </g>
+   </g>
+   <g id="text_14">
     <!-- ResNet18 -->
     <g style="fill: #eceef3" transform="translate(47.00375 19.17) scale(0.09 -0.09)">
      <defs>
@@ -1130,7 +1229,7 @@ z
        <use xlink:href="#m3f2484f1d3" x="177.820434" y="151.138" style="fill: #3d4250; stroke: #3d4250; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_14">
+     <g id="text_15">
       <!-- 100 -->
       <g style="fill: #a6abba" transform="translate(170.948716 165.543) scale(0.085 -0.085)">
        <use xlink:href="#BricolageGrotesque-Regular-14b"/>
@@ -1145,7 +1244,7 @@ z
        <use xlink:href="#m3f2484f1d3" x="216.015087" y="151.138" style="fill: #3d4250; stroke: #3d4250; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_15">
+     <g id="text_16">
       <!-- 400 -->
       <g style="fill: #a6abba" transform="translate(207.970634 165.543) scale(0.085 -0.085)">
        <use xlink:href="#BricolageGrotesque-Regular-14e"/>
@@ -1160,7 +1259,7 @@ z
        <use xlink:href="#m3f2484f1d3" x="254.209739" y="151.138" style="fill: #3d4250; stroke: #3d4250; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_16">
+     <g id="text_17">
       <!-- 1600 -->
       <g style="fill: #a6abba" transform="translate(244.609388 165.543) scale(0.085 -0.085)">
        <use xlink:href="#BricolageGrotesque-Regular-14b"/>
@@ -1170,7 +1269,7 @@ z
       </g>
      </g>
     </g>
-    <g id="text_17">
+    <g id="text_18">
      <!-- training images -->
      <g style="fill: #a6abba" transform="translate(192.942266 182.208) scale(0.09 -0.09)">
       <defs>
@@ -1566,6 +1665,60 @@ L 173.046103 29.17
 L 278.081397 151.138 
 " style="fill: none; stroke: #3d4250; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
+   <g id="text_19">
+    <!-- (b) -->
+    <g style="fill: #eceef3" transform="translate(157.98454 19.17) scale(0.09 -0.09)">
+     <defs>
+      <path id="BricolageGrotesque-SemiBold-bb" d="M 2381 -83 
+Q 2061 -83 1830 41 
+Q 1600 166 1456 396 
+Q 1312 627 1248 941 
+L 1133 941 
+L 1139 0 
+L 454 0 
+L 454 1651 
+L 454 4544 
+L 1267 4544 
+L 1267 3462 
+Q 1267 3309 1248 3129 
+Q 1229 2950 1197 2764 
+Q 1165 2579 1126 2387 
+L 1261 2387 
+Q 1344 2688 1481 2921 
+Q 1619 3155 1843 3289 
+Q 2067 3424 2394 3424 
+Q 2810 3424 3114 3203 
+Q 3418 2982 3584 2585 
+Q 3750 2189 3750 1658 
+Q 3750 1139 3590 745 
+Q 3430 352 3123 134 
+Q 2816 -83 2381 -83 
+z
+M 2125 582 
+Q 2362 582 2541 716 
+Q 2720 851 2813 1094 
+Q 2906 1338 2906 1670 
+Q 2906 1990 2816 2233 
+Q 2726 2477 2553 2617 
+Q 2381 2758 2131 2758 
+Q 1965 2758 1824 2691 
+Q 1683 2624 1580 2512 
+Q 1478 2400 1404 2265 
+Q 1331 2131 1296 1987 
+Q 1261 1843 1261 1722 
+L 1261 1613 
+Q 1261 1453 1315 1270 
+Q 1370 1088 1478 934 
+Q 1587 781 1747 681 
+Q 1907 582 2125 582 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#BricolageGrotesque-SemiBold-1ce"/>
+     <use xlink:href="#BricolageGrotesque-SemiBold-bb" transform="translate(31.40625 0)"/>
+     <use xlink:href="#BricolageGrotesque-SemiBold-1cf" transform="translate(92.5 0)"/>
+    </g>
+   </g>
    <g id="patch_8">
     <path d="M 248.043915 79.22321 
 Q 259.471235 70.716501 270.181095 62.743882 
@@ -1576,7 +1729,7 @@ L 268.771076 65.538849
 z
 " style="fill: #76859a; stroke: #76859a; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
-   <g id="text_18">
+   <g id="text_20">
     <!-- plateau -->
     <g style="fill: #a6abba" transform="translate(223.304566 89.856851) scale(0.08 -0.08)">
      <defs>
@@ -1665,7 +1818,7 @@ z
      <use xlink:href="#BricolageGrotesque-Regular-121" transform="translate(291.125 0)"/>
     </g>
    </g>
-   <g id="text_19">
+   <g id="text_21">
     <!-- HOG + SVM -->
     <g style="fill: #eceef3" transform="translate(173.046103 19.17) scale(0.09 -0.09)">
      <defs>
@@ -1879,7 +2032,7 @@ z
        <use xlink:href="#m3f2484f1d3" x="303.862787" y="151.138" style="fill: #3d4250; stroke: #3d4250; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_20">
+     <g id="text_22">
       <!-- 100 -->
       <g style="fill: #a6abba" transform="translate(296.991069 165.543) scale(0.085 -0.085)">
        <use xlink:href="#BricolageGrotesque-Regular-14b"/>
@@ -1894,7 +2047,7 @@ z
        <use xlink:href="#m3f2484f1d3" x="342.05744" y="151.138" style="fill: #3d4250; stroke: #3d4250; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_21">
+     <g id="text_23">
       <!-- 400 -->
       <g style="fill: #a6abba" transform="translate(334.012987 165.543) scale(0.085 -0.085)">
        <use xlink:href="#BricolageGrotesque-Regular-14e"/>
@@ -1909,7 +2062,7 @@ z
        <use xlink:href="#m3f2484f1d3" x="380.252092" y="151.138" style="fill: #3d4250; stroke: #3d4250; stroke-width: 0.8"/>
       </g>
      </g>
-     <g id="text_22">
+     <g id="text_24">
       <!-- 1600 -->
       <g style="fill: #a6abba" transform="translate(370.651741 165.543) scale(0.085 -0.085)">
        <use xlink:href="#BricolageGrotesque-Regular-14b"/>
@@ -2081,7 +2234,50 @@ L 299.088456 29.17
 L 404.12375 151.138 
 " style="fill: none; stroke: #3d4250; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="text_23">
+   <g id="text_25">
+    <!-- (c) -->
+    <g style="fill: #eceef3" transform="translate(284.855175 19.17) scale(0.09 -0.09)">
+     <defs>
+      <path id="BricolageGrotesque-SemiBold-bc" d="M 1965 -83 
+Q 1530 -83 1210 45 
+Q 890 173 682 406 
+Q 474 640 371 953 
+Q 269 1267 269 1632 
+Q 269 2022 377 2348 
+Q 486 2675 697 2918 
+Q 909 3162 1216 3296 
+Q 1523 3430 1926 3430 
+Q 2330 3430 2627 3299 
+Q 2925 3168 3113 2928 
+Q 3302 2688 3366 2368 
+L 2611 2125 
+Q 2592 2317 2502 2467 
+Q 2413 2618 2259 2701 
+Q 2106 2784 1894 2784 
+Q 1690 2784 1539 2704 
+Q 1389 2624 1289 2473 
+Q 1190 2323 1139 2118 
+Q 1088 1914 1088 1658 
+Q 1088 1306 1184 1056 
+Q 1280 806 1475 668 
+Q 1670 531 1971 531 
+Q 2227 531 2390 630 
+Q 2554 730 2640 890 
+Q 2726 1050 2752 1235 
+L 3469 1075 
+Q 3430 819 3318 604 
+Q 3206 390 3017 236 
+Q 2829 83 2566 0 
+Q 2304 -83 1965 -83 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#BricolageGrotesque-SemiBold-1ce"/>
+     <use xlink:href="#BricolageGrotesque-SemiBold-bc" transform="translate(28.609375 0)"/>
+     <use xlink:href="#BricolageGrotesque-SemiBold-1cf" transform="translate(83.296875 0)"/>
+    </g>
+   </g>
+   <g id="text_26">
     <!-- MobileNet -->
     <g style="fill: #eceef3" transform="translate(299.088456 19.17) scale(0.09 -0.09)">
      <defs>
@@ -2111,50 +2307,6 @@ Q 1280 2541 1181 2297
 Q 1082 2054 1082 1696 
 Q 1082 1133 1318 832 
 Q 1555 531 1971 531 
-z
-" transform="scale(0.015625)"/>
-      <path id="BricolageGrotesque-SemiBold-bb" d="M 2381 -83 
-Q 2061 -83 1830 41 
-Q 1600 166 1456 396 
-Q 1312 627 1248 941 
-L 1133 941 
-L 1139 0 
-L 454 0 
-L 454 1651 
-L 454 4544 
-L 1267 4544 
-L 1267 3462 
-Q 1267 3309 1248 3129 
-Q 1229 2950 1197 2764 
-Q 1165 2579 1126 2387 
-L 1261 2387 
-Q 1344 2688 1481 2921 
-Q 1619 3155 1843 3289 
-Q 2067 3424 2394 3424 
-Q 2810 3424 3114 3203 
-Q 3418 2982 3584 2585 
-Q 3750 2189 3750 1658 
-Q 3750 1139 3590 745 
-Q 3430 352 3123 134 
-Q 2816 -83 2381 -83 
-z
-M 2125 582 
-Q 2362 582 2541 716 
-Q 2720 851 2813 1094 
-Q 2906 1338 2906 1670 
-Q 2906 1990 2816 2233 
-Q 2726 2477 2553 2617 
-Q 2381 2758 2131 2758 
-Q 1965 2758 1824 2691 
-Q 1683 2624 1580 2512 
-Q 1478 2400 1404 2265 
-Q 1331 2131 1296 1987 
-Q 1261 1843 1261 1722 
-L 1261 1613 
-Q 1261 1453 1315 1270 
-Q 1370 1088 1478 934 
-Q 1587 781 1747 681 
-Q 1907 582 2125 582 
 z
 " transform="scale(0.015625)"/>
       <path id="BricolageGrotesque-SemiBold-dd" d="M 454 0 

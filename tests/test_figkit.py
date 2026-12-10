@@ -644,3 +644,48 @@ def test_heatmap_with_colour_bar_renders_in_german(tmp_path: Path) -> None:
     labels = [{t.get_text() for ax in f.axes for t in ax.findobj(Text)} for f in drawn]
     assert any("0,50" in found and "0,2" in found for found in labels)
     assert any("0.50" in found and "0.2" in found for found in labels)
+
+
+def test_panel_labels_stand_left_of_the_axes_on_the_line_of_the_title() -> None:
+    figure, panels = figkit.small_multiples(2)
+    figkit.title(panels[0], "One", figkit.LIGHT, subtitle="moves the title up")
+    figkit.title(panels[1], "Two", figkit.LIGHT)
+    labels = figkit.panel_labels(panels, figkit.LIGHT)
+    figure.draw_without_rendering()
+
+    assert [label.get_text() for label in labels] == ["(a)", "(b)"]
+    for ax, label in zip(panels, labels, strict=True):
+        assert label.get_window_extent().x1 < ax.get_window_extent().x0
+        (heading,) = (t for t in ax.findobj(Text) if t.get_text() in {"One", "Two"})
+        baselines = [t.get_transform().transform(t.get_position())[1] for t in (heading, label)]
+        assert baselines[0] == pytest.approx(baselines[1])
+    plt.close(figure)
+
+
+def test_panel_labels_take_the_form_of_a_journal() -> None:
+    figure, panels = figkit.small_multiples(3)
+    labels = figkit.panel_labels(panels, figkit.LIGHT, labels="ABC", fmt="{}")
+
+    assert [label.get_text() for label in labels] == ["A", "B", "C"]
+    with pytest.raises(ValueError, match="2 labels for 3 panels"):
+        figkit.panel_labels(panels, figkit.LIGHT, labels="AB")
+    with pytest.raises(ValueError, match="26 labels for 27 panels"):
+        figkit.panel_labels(panels * 9, figkit.LIGHT)
+    plt.close(figure)
+
+
+def test_panel_labels_stay_in_a_headless_paper_figure(tmp_path: Path) -> None:
+    drawn: list[str] = []
+
+    def draw(theme: figkit.Theme) -> Figure:
+        figure, panels = figkit.small_multiples(3)
+        figkit.title(panels[0], "Title", theme)
+        figkit.panel_labels(panels, theme)
+        drawn.extend(t.get_text() for t in figure.findobj(Text))
+        return figure
+
+    figkit.render(tmp_path, "p", draw, figkit.TWO_COLUMNS, headless=True)
+
+    assert {"(a)", "(b)", "(c)"} <= set(drawn)
+    assert "Title" not in drawn
+    assert check(tmp_path, width=figkit.TWO_COLUMNS_WIDTH) == []

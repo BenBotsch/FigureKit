@@ -1,6 +1,7 @@
 """Small building blocks that keep figures of different projects alike."""
 
 from collections.abc import Iterable, Sequence
+from string import ascii_lowercase
 from typing import Any, Literal
 
 import matplotlib.pyplot as plt
@@ -501,3 +502,48 @@ def small_multiples(
         ax.tick_params(axis="x", labelbottom=not (sharex and index + columns < count))
         ax.tick_params(axis="y", labelleft=not (sharey and index % columns))
     return figure, panels
+
+
+def panel_labels(
+    panels: Iterable[Axes],
+    theme: Theme,
+    *,
+    labels: Sequence[str] | None = None,
+    fmt: str = "({})",
+) -> list[Annotation]:
+    """Letters (a), (b), (c) at the panels of a figure, for references in a paper.
+
+    Each letter stands left of the axes on the line of the title, so the titles stay aligned
+    with their axes. Call it after the titles are set, since a subtitle moves that line. A
+    headless figure keeps the letters, because its text refers to them.
+
+    Args:
+        panels: Axes in reading order, such as those of :func:`small_multiples`.
+        theme: Theme of the figure.
+        labels: One label per panel instead of the letters from ``a``, such as ``"ABC"``.
+        fmt: Format of a label; ``"{}"`` leaves out the parentheses.
+
+    Raises:
+        ValueError: If there is not one label per panel, or no letter left after ``z``.
+    """
+    axes = list(panels)
+    names = ascii_lowercase[: len(axes)] if labels is None else labels
+    if len(names) != len(axes):
+        msg = f"{len(names)} labels for {len(axes)} panels"
+        raise ValueError(msg)
+    return [
+        ax.annotate(
+            fmt.format(name),
+            xy=(0, 1),
+            xycoords=ax.title.get_transform(),
+            xytext=(-4, 0),
+            textcoords="offset points",
+            ha="right",
+            va="baseline",
+            fontsize=theme.type.label,
+            fontweight="semibold",
+            color=theme.ink,
+            annotation_clip=False,
+        )
+        for ax, name in zip(axes, names, strict=True)
+    ]

@@ -66,6 +66,8 @@ OKLCH lightness. Series below 3:1 against the page stay allowed, see above.
   stripe. Large numbers in them use the text face, semibold.
 - Lines with two or more series are labelled at their right end with `figkit.line_labels`, in
   addition to the legend. Labels that would overlap are moved apart.
+- Panels that a text refers to carry letters, (a), (b), (c), with `figkit.panel_labels`. The form
+  follows the journal: `fmt="{}"` writes a plain letter, `labels="ABC"` capitals.
 - Use a grid on one axis only, as hairlines. Category axes have no spine and no tick marks.
 - Lines are 2 px wide. Markers are at least 6 pt, and only where points matter.
 - No text below 8 pt. `render` stops with an error that names the text and the figure.

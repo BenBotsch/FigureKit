@@ -11,6 +11,8 @@ section of that version.
 - `heatmap` draws a matrix on the sequential ramp with a readable value in every cell, names of
   rows and columns and empty cells for NaN. `colour_bar` adds the scale of its colours. The
   confusion matrix of the gallery uses both.
+- `panel_labels` writes (a), (b), (c) at the panels of a figure, left of their titles, for
+  references in a paper. The small multiples of the gallery show them.
 
 ## [1.1.0] - 2026-12-09
 

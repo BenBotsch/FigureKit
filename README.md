@@ -161,11 +161,11 @@ empty.
 </details>
 
 <details>
-<summary><b>Small multiples</b> with shared axes, confidence bands and a callout</summary>
+<summary><b>Small multiples</b> with shared axes, panel letters, confidence bands and a callout</summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/examples/multiples-dark.svg">
-  <img src="docs/examples/multiples.svg" alt="Three panels of learning curves, macro F₁ against training images, each line with a shaded band; the middle one points out its plateau.">
+  <img src="docs/examples/multiples.svg" alt="Three panels (a) to (c) of learning curves, macro F₁ against training images, each line with a shaded band; the middle one points out its plateau.">
 </picture>
 
 ```python
@@ -173,6 +173,7 @@ figure, panels = figkit.small_multiples(3, height=2.2)  # inner panels drop shar
 for slot, (ax, (name, mean, spread)) in enumerate(zip(panels, curves)):
     ax.plot(sizes, mean, color=theme.series[slot], marker="o", markersize=3)
     figkit.band(ax, sizes, mean - spread, mean + spread, theme, slot=slot)
+figkit.panel_labels(panels, theme)  # (a), (b), (c); after the titles
 figkit.callout(panels[1], "plateau", (3200, plateau), (-22, -22), theme)
 ```
 

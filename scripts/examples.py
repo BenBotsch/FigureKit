@@ -112,6 +112,7 @@ def multiples(theme: Theme) -> Figure:
         ax.minorticks_off()
         ax.set_title(name, fontsize=theme.type.label, loc="left")
         figkit.grid(ax, "y")
+    figkit.panel_labels(panels, theme)
     panels[0].set_ylim(0.3, 1.0)
     panels[0].set_ylabel("macro $F_1$")
     panels[1].set_xlabel("training images")
