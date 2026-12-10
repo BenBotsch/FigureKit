@@ -6,6 +6,8 @@ section of that version.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
 ### Added
 
 - `figkit embed DIRECTORY [NAME ...]` prints the `<picture>` of each figure in `figures.json`,
@@ -266,7 +268,8 @@ section of that version.
   label of a vertical reference line goes on either side.
 - `figkit check` for light/dark pairs, transparency and file sizes.
 
-[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/BenBotsch/FigureKit/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/BenBotsch/FigureKit/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/BenBotsch/FigureKit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/BenBotsch/FigureKit/compare/v0.9.0...v1.0.0
