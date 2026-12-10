@@ -119,7 +119,7 @@ or before each commit with [pre-commit](https://pre-commit.com), in `.pre-commit
 ```yaml
 repos:
   - repo: https://github.com/BenBotsch/FigureKit
-    rev: v1.3.0
+    rev: v1.4.0
     hooks:
       - id: figkit-check
         args: [docs/figures]

@@ -6,6 +6,8 @@ section of that version.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-10
+
 ### Added
 
 - `figkit embed --caption` puts title and subtitle of `figures.json` above each `<picture>`, since
@@ -273,7 +275,8 @@ section of that version.
   label of a vertical reference line goes on either side.
 - `figkit check` for light/dark pairs, transparency and file sizes.
 
-[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/BenBotsch/FigureKit/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/BenBotsch/FigureKit/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/BenBotsch/FigureKit/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/BenBotsch/FigureKit/compare/v1.0.0...v1.1.0
