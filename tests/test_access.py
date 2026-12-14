@@ -193,3 +193,25 @@ def test_cli_reports_a_broken_svg_with_a11y_instead_of_crashing(
 
     assert main(["check", str(tmp_path), "--any-width", "--a11y"]) == 1
     assert "label.svg: not an SVG" in capsys.readouterr().err
+
+
+def test_a11y_needs_an_svg_for_each_png_of_a_chart(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def ink(theme: figkit.Theme) -> Figure:
+        figure: Figure = text_figure(theme.ink)(theme)
+        return figure
+
+    figkit.render(tmp_path / "web", "label", ink, outputs=figkit.WEB)
+    figkit.render(tmp_path / "web", "photo", ink, outputs=figkit.PHOTO)
+    figkit.render(tmp_path / "web", "card", ink, outputs=figkit.CARD)
+    assert main(["check", str(tmp_path / "web"), "--a11y"]) == 0
+
+    figkit.render(tmp_path / "web", "raster", ink, outputs=(figkit.PNG,))
+    assert main(["check", str(tmp_path / "web")]) == 0
+    capsys.readouterr()
+    assert main(["check", str(tmp_path / "web"), "--a11y"]) == 1
+    err = capsys.readouterr().err
+    assert "raster.png: no raster.svg, so --a11y cannot check its colours" in err
+    assert "label.png" not in err
+    assert "photo.png" not in err

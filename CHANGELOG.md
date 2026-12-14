@@ -6,6 +6,11 @@ section of that version.
 
 ## [Unreleased]
 
+### Changed
+
+- `figkit check --a11y` fails for a PNG without an SVG of the same name, whose colours it
+  cannot check. The PNG of a photo next to its WebP and the figures of `--opaque` need none.
+
 ## [1.5.0] - 2026-12-14
 
 ### Added

@@ -59,7 +59,9 @@ def check(
         style: Style that named the files; each file of a theme with a pair needs the file of
             that pair. By default the bundled style.
         a11y: Also check the colours that each SVG uses with
-            :func:`figkit.access.check_figure`, against the theme of its file name.
+            :func:`figkit.access.check_figure`, against the theme of its file name. A PNG
+            needs an SVG of the same name to be checked in its place, unless it is the PNG of
+            a photo next to its WebP.
 
     Returns:
         One message per problem, with the file it concerns.
@@ -94,6 +96,14 @@ def check(
             found = _pdf_problems(path, width)
         else:
             found = _raster_problems(path, width)
+            # A PNG of a chart has no colours to read; its SVG is checked in its place. A PNG
+            # next to a WebP of the same name is the fallback of a photo, which has no SVG.
+            if (
+                a11y
+                and path.suffix == ".png"
+                and not {f"{path.stem}.svg", f"{path.stem}.webp"} & names
+            ):
+                found.append(f"no {path.stem}.svg, so --a11y cannot check its colours")
         problems += [f"{path.name}: {problem}" for problem in found]
     if a11y and not any(p.suffix == ".svg" for p in files):
         problems.append("*.svg: none, so --a11y cannot check the colours of the figures")
