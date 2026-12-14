@@ -392,7 +392,7 @@ figure uses it.
 figkit check [DIRECTORY ...] [--a11y] [--css CSS] [--style TOKENS] [--opaque NAME]
              [--any-width | --width INCHES]
 figkit embed DIRECTORY [NAME ...] [--language CODE] [--base URL] [--caption]
-             [--style TOKENS]
+             [--style TOKENS] [--into FILE [--check]]
 figkit init [--tokens TOKENS] [--css CSS]
 figkit style preview [DIRECTORY] [--style TOKENS]
 figkit style migrate TOKENS [--output PATH]
@@ -403,7 +403,10 @@ figkit style migrate TOKENS [--output PATH]
 path of `DIRECTORY` from the working directory, or with `--base`. The default theme of the style is
 the image and its pair the source for the other colour scheme. `--caption` puts title and subtitle
 above the picture as `<p><strong>Title.</strong> Subtitle</p>`. A missing file, title or alt text is
-an error.
+an error. `--into FILE` writes the pictures into `FILE` instead, between the lines
+`<!-- figkit:start -->` and `<!-- figkit:end -->`, and leaves the rest of the file as it is; each
+marker must stand once on a line of its own. With `--check` it changes nothing and fails if those
+lines are out of date, for the pre-commit hook or CI.
 
 `init` writes the tokens file, default `figures/tokens.json`, and its schema unless the file
 exists, and appends `[tool.figkit]` to the `pyproject.toml` of the working directory. It stops

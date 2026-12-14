@@ -15,6 +15,9 @@ from figkit.theme import DEFAULT, Style
 # Not \s: a no-break space, as in "80 %", stays in the alt text.
 _BREAKS = re.compile(r"[ \t\r\n]+")
 
+START = "<!-- figkit:start -->"
+END = "<!-- figkit:end -->"
+
 
 def embed(
     directory: Path,
@@ -146,3 +149,35 @@ def _scheme(style: Style, pair: str) -> str:
     """Colour scheme of ``pair``, from its page, since a style names its themes freely."""
     page, default = style.theme(pair).pages[0], style.theme(style.default).pages[0]
     return "dark" if contrast(page, "#ffffff") > contrast(default, "#ffffff") else "light"
+
+
+def into(text: str, pictures: Sequence[str]) -> str:
+    """``text`` with the lines between :data:`START` and :data:`END` replaced by ``pictures``.
+
+    Everything outside the markers stays as it is, line endings included; the block takes the
+    line ending of the start marker's line. Empty lines around the pictures end the HTML blocks
+    in Markdown.
+
+    Raises:
+        ValueError: Unless each marker occurs once, on a line of its own, the start first.
+    """
+    lines = text.splitlines(keepends=True)
+    found = {
+        marker: [i for i, line in enumerate(lines) if marker in line] for marker in (START, END)
+    }
+    for marker, where in found.items():
+        if len(where) != 1:
+            count = "missing" if not where else f"found {len(where)} times"
+            msg = f"marker {marker}: {count}, it must occur once"
+            raise ValueError(msg)
+        if lines[where[0]].strip() != marker:
+            msg = f"marker {marker}: must stand alone on its line {where[0] + 1}"
+            raise ValueError(msg)
+    start, end = found[START][0], found[END][0]
+    if end < start:
+        msg = f"marker {END}: comes before {START}"
+        raise ValueError(msg)
+    eol = "\r\n" if lines[start].endswith("\r\n") else "\n"
+    # The pictures hold only \n; _text keeps \r out of the HTML.
+    block = ("\n" + "\n\n".join(pictures) + "\n\n").replace("\n", eol)
+    return "".join([*lines[: start + 1], block, *lines[end:]])

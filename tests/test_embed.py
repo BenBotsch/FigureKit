@@ -219,3 +219,67 @@ def test_embed_reports_a_broken_manifest(
 
     assert main(["embed", "docs/figs"]) == 1
     assert problem in capsys.readouterr().err
+
+
+START = "<!-- figkit:start -->"
+END = "<!-- figkit:end -->"
+
+
+def test_into_replaces_only_the_block(folder: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(folder, entry("a"))
+    readme = Path("README.md")
+    text = f"# Kopf\r\n\r\n{START}\r\nalt\r\n{END}\r\nFuß ohne Zeilenende"
+    readme.write_bytes(text.encode())
+    assert main(["embed", "docs/figs", "--into", "README.md"]) == 0
+    first = readme.read_bytes()
+    assert first.startswith(f"# Kopf\r\n\r\n{START}\r\n\r\n<picture>\r\n".encode())
+    assert first.endswith(f"</picture>\r\n\r\n{END}\r\nFuß ohne Zeilenende".encode())
+    assert b"alt\r\n" not in first
+    assert b"\n" not in first.replace(b"\r\n", b"")
+    assert capsys.readouterr().out == ""
+    assert main(["embed", "docs/figs", "--into", "README.md"]) == 0
+    assert readme.read_bytes() == first
+
+
+def test_check_reports_a_stale_block(folder: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(folder, entry("a"))
+    readme = Path("README.md")
+    stale = f"{START}\nalt\n{END}\n"
+    readme.write_text(stale, encoding="utf-8")
+    assert main(["embed", "docs/figs", "--into", "README.md", "--check"]) == 1
+    assert "out of date" in capsys.readouterr().err
+    assert readme.read_text(encoding="utf-8") == stale
+    assert main(["embed", "docs/figs", "--into", "README.md"]) == 0
+    assert main(["embed", "docs/figs", "--into", "README.md", "--check"]) == 0
+
+
+@pytest.mark.parametrize(
+    ("text", "error"),
+    [
+        ("kein Block\n", "missing"),
+        (f"{START}\n{END}\n{START}\n{END}\n", "2 times"),
+        (f"{END}\n{START}\n", "comes before"),
+        (f"Text {START}\n{END}\n", "alone"),
+    ],
+)
+def test_into_refuses_bad_markers(
+    folder: Path, capsys: pytest.CaptureFixture[str], text: str, error: str
+) -> None:
+    publish(folder, entry("a"))
+    readme = Path("README.md")
+    readme.write_text(text, encoding="utf-8")
+    assert main(["embed", "docs/figs", "--into", "README.md"]) == 1
+    assert error in capsys.readouterr().err
+    assert readme.read_text(encoding="utf-8") == text
+
+
+def test_into_fails_without_the_file(folder: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(folder, entry("a"))
+    assert main(["embed", "docs/figs", "--into", "missing.md"]) == 1
+    assert "missing.md" in capsys.readouterr().err
+
+
+def test_check_needs_into(folder: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    publish(folder, entry("a"))
+    assert main(["embed", "docs/figs", "--check"]) == 1
+    assert "--check needs --into" in capsys.readouterr().err

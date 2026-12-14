@@ -10,10 +10,10 @@ from pathlib import Path
 
 from figkit.access import check_style
 from figkit.check import check, check_tokens
-from figkit.embed import embed
+from figkit.embed import END, START, embed, into
 from figkit.export import WEB_WIDTH
 from figkit.preview import preview
-from figkit.project import init, migrate, project
+from figkit.project import _write_atomic, init, migrate, project
 from figkit.theme import StyleError, load_style
 
 
@@ -112,6 +112,17 @@ def _run(argv: Sequence[str] | None) -> int:
     embedder.add_argument(
         "--style", type=Path, metavar="TOKENS", help="tokens file of the style that wrote them"
     )
+    embedder.add_argument(
+        "--into",
+        type=Path,
+        metavar="FILE",
+        help=f"replace the lines between {START} and {END} in FILE instead of printing",
+    )
+    embedder.add_argument(
+        "--check",
+        action="store_true",
+        help="with --into: change nothing, fail if the lines in FILE are out of date",
+    )
     starter = commands.add_parser(
         "init",
         help="copy the bundled style into the project and name it in [tool.figkit]",
@@ -191,6 +202,9 @@ def _embed(args: argparse.Namespace) -> int:
     except (StyleError, OSError) as error:
         print(error, file=sys.stderr)
         return 1
+    if args.check and args.into is None:
+        print("--check needs --into", file=sys.stderr)
+        return 1
     if not args.directory.is_dir():
         print(f"{args.directory}: not a directory", file=sys.stderr)
         return 1
@@ -199,12 +213,38 @@ def _embed(args: argparse.Namespace) -> int:
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
+    if args.into is not None:
+        return _embed_into(args.into, pictures, check=args.check)
     # A pipe or a file on Windows gets the ANSI code page otherwise, which lacks many characters
     # of an alt text; HTML and Markdown are UTF-8.
     if isinstance(sys.stdout, io.TextIOWrapper) and not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")
     # The empty line ends the HTML block in Markdown.
     print("\n\n".join(pictures))
+    return 0
+
+
+def _embed_into(path: Path, pictures: list[str], *, check: bool) -> int:
+    try:
+        # newline="" keeps \r\n, so the text outside the markers stays byte for byte.
+        with path.open(encoding="utf-8", newline="") as file:
+            text = file.read()
+        new = into(text, pictures)
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        print(f"{path}: {error}", file=sys.stderr)
+        return 1
+    if new == text:
+        return 0
+    if check:
+        print(
+            f"{path}: figures out of date; run figkit embed --into without --check", file=sys.stderr
+        )
+        return 1
+    try:
+        _write_atomic(path, new)
+    except OSError as error:
+        print(f"{path}: {error}", file=sys.stderr)
+        return 1
     return 0
 
 

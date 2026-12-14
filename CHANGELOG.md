@@ -6,6 +6,12 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `figkit embed --into FILE` writes the pictures between `<!-- figkit:start -->` and
+  `<!-- figkit:end -->` in `FILE` and keeps the rest byte for byte. `--check` fails if they are out
+  of date, without writing.
+
 ## [1.4.0] - 2026-12-10
 
 ### Added
