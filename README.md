@@ -184,10 +184,11 @@ empty.
 </picture>
 
 ```python
-figkit.box_plot(ax, runs, theme, names=names, points=True)  # NaN left out, empty groups keep their place
+figkit.box_plot(ax, runs, theme, names=names, points=True)  # every run a dot
 ```
 
 Without `points` only the values beyond the whiskers are dots. `slot` picks the series colour.
+NaN values are left out, and a group without values keeps its place.
 
 </details>
 
