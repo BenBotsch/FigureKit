@@ -8,6 +8,7 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+from matplotlib.colors import to_rgb
 from matplotlib.figure import Figure
 from matplotlib.text import Annotation, Text
 from PIL import Image
@@ -689,3 +690,66 @@ def test_panel_labels_stay_in_a_headless_paper_figure(tmp_path: Path) -> None:
     assert {"(a)", "(b)", "(c)"} <= set(drawn)
     assert "Title" not in drawn
     assert check(tmp_path, width=figkit.TWO_COLUMNS_WIDTH) == []
+
+
+def test_box_plot_draws_groups_in_the_series_colour() -> None:
+    figure, ax = plt.subplots()
+    parts = figkit.box_plot(
+        ax, [[1, 2, 3, 4, 40], [2, 3, np.nan, 4]], figkit.DARK, names=["a", "b"], slot=1
+    )
+
+    colour = figkit.DARK.series[1]
+    assert len(parts["boxes"]) == 2
+    assert parts["boxes"][0].get_edgecolor()[:3] == pytest.approx(to_rgb(colour))
+    assert parts["boxes"][0].get_facecolor()[3] == pytest.approx(0.25)
+    assert [list(m.get_ydata()) for m in parts["medians"]] == [[3, 3], [3, 3]]
+    assert list(parts["fliers"][0].get_ydata()) == [40]
+    assert not parts["caps"]
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["a", "b"]
+    plt.close(figure)
+
+
+def test_box_plot_with_points_keeps_empty_and_single_groups() -> None:
+    figure, ax = plt.subplots()
+    parts = figkit.box_plot(ax, [[5.0], [np.nan], [1, 2, 3]], figkit.LIGHT, points=True)
+
+    assert len(parts["boxes"]) == 2
+    assert not any(len(f.get_ydata()) for f in parts["fliers"])
+    offsets = [np.asarray(c.get_offsets()) for c in ax.collections]
+    assert [len(o) for o in offsets] == [1, 3]
+    assert abs(offsets[1][:, 0] - 2).max() <= 0.12
+    assert ax.get_xlim() == pytest.approx((-0.6, 2.6))
+    assert len(ax.get_xticks()) == 0
+    again, other = plt.subplots()
+    figkit.box_plot(other, [[5.0], [np.nan], [1, 2, 3]], figkit.LIGHT, points=True)
+    assert np.array_equal(np.asarray(other.collections[1].get_offsets()), offsets[1])
+    plt.close(figure)
+    plt.close(again)
+
+
+@pytest.mark.parametrize(
+    ("groups", "options", "message"),
+    [
+        ([[np.nan], []], {}, "finite value"),
+        ([[1, 2]], {"names": ["a", "b"]}, "2 names for 1 groups"),
+    ],
+)
+def test_box_plot_rejects_what_does_not_fit(
+    groups: list[list[float]], options: dict[str, Any], message: str
+) -> None:
+    figure, ax = plt.subplots()
+    with pytest.raises(ValueError, match=message):
+        figkit.box_plot(ax, groups, figkit.LIGHT, **options)
+    plt.close(figure)
+
+
+def test_box_plot_renders_and_passes_the_checks(tmp_path: Path) -> None:
+    def draw(theme: figkit.Theme) -> Figure:
+        figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 3))
+        groups = [np.linspace(0, 1, 20) + i for i in range(3)]
+        figkit.box_plot(ax, groups, theme, names=["a", "b", "c"], points=True)
+        return figure
+
+    paths = figkit.render(tmp_path, "boxes", draw)
+    assert len(paths) == 4
+    assert check(tmp_path, a11y=True) == []

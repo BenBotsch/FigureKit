@@ -8,6 +8,10 @@ section of that version.
 
 ### Added
 
+- `box_plot` draws box plots of several groups in one series colour, without caps and with the
+  values beyond the whiskers as dots; `points=True` shows every value, spread by a fixed seed.
+  NaN values are left out and a group without values keeps its place. The gallery shows the
+  inference time of three models.
 - `figkit embed --into FILE` writes the pictures between `<!-- figkit:start -->` and
   `<!-- figkit:end -->` in `FILE` and keeps the rest byte for byte. `--check` fails if they are out
   of date, without writing.

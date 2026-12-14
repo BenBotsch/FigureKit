@@ -1,8 +1,8 @@
 """Render the example gallery in ``docs/examples`` from invented data.
 
 Run with ``uv run python scripts/examples.py``. The figures show the parts of the style: a line
-chart with direct labels, bars with values and a reference line, a heatmap, small multiples
-with confidence bands, a fit with its formula and a social card.
+chart with direct labels, bars with values and a reference line, a heatmap, box plots, small
+multiples with confidence bands, a fit with its formula and a social card.
 
 ``docs/examples/paper`` holds the fit as a PDF on a paper column of 3.5 in.
 
@@ -92,6 +92,20 @@ def heatmap(theme: Theme) -> Figure:
     ax.set_xlabel("predicted")
     ax.set_ylabel("true")
     figkit.title(ax, "Confusion matrix", theme)
+    return figure
+
+
+def boxes(theme: Theme) -> Figure:
+    """Inference time of three models over 40 runs, every run a dot."""
+    rng = np.random.default_rng(3)
+    names = ["ResNet18", "HOG + SVM", "MobileNet"]
+    runs = [rng.lognormal(np.log(centre), 0.12, 40) for centre in (21.0, 9.0, 12.0)]
+    figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 3.0))
+    figkit.box_plot(ax, runs, theme, names=names, points=True)
+    ax.set_ylim(0, None)
+    ax.set_ylabel("ms per image")
+    figkit.grid(ax, "y")
+    figkit.title(ax, "Inference time", theme, subtitle="40 runs per model, batch size 1")
     return figure
 
 
@@ -228,6 +242,7 @@ def main() -> None:
         ("lines", lines),
         ("bars", bars),
         ("heatmap", heatmap),
+        ("boxes", boxes),
         ("multiples", multiples),
         ("formula", formula),
     ):

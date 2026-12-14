@@ -9,7 +9,7 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.collections import PolyCollection
 from matplotlib.colorbar import Colorbar
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, to_rgba
 from matplotlib.container import BarContainer, ErrorbarContainer
 from matplotlib.figure import Figure
 from matplotlib.image import AxesImage
@@ -417,6 +417,81 @@ def error_bars(
         capsize=0,
         zorder=3,
     )
+
+
+def box_plot(
+    ax: Axes,
+    groups: Sequence[Any],
+    theme: Theme,
+    *,
+    names: Sequence[str] | None = None,
+    slot: int = 0,
+    points: bool = False,
+    seed: int = 0,
+) -> dict[str, list[Any]]:
+    """Box plots of several groups side by side, in the colour of series ``slot``.
+
+    Each box spans the middle half of a group, its line the median and its whiskers the values
+    within 1.5 box lengths; values beyond are dots. With ``points`` every value is a dot instead,
+    spread a little sideways by a fixed ``seed``, which shows small groups honestly. NaN values are
+    left out, and a group without values keeps its place and name but has no box.
+
+    Args:
+        ax: Axes to draw on; the groups stand at 0, 1, 2 … on the x axis.
+        groups: Values of each group, such as lists or arrays.
+        theme: Theme of the figure.
+        names: Names of the groups below the boxes; without them the axis has no ticks.
+        slot: Series colour of the boxes.
+        points: Draw every value as a dot, instead of only the values beyond the whiskers.
+        seed: Seed of the sideways spread of the dots, so a figure renders the same each time.
+
+    Returns:
+        The artists of :meth:`~matplotlib.axes.Axes.boxplot`, by kind.
+
+    Raises:
+        ValueError: If no group has a finite value or ``names`` does not fit the groups.
+    """
+    values = [np.asarray(group, dtype=float).ravel() for group in groups]
+    values = [group[np.isfinite(group)] for group in values]
+    if not any(group.size for group in values):
+        msg = f"a box plot needs a group with a finite value, got {len(values)} groups"
+        raise ValueError(msg)
+    if names is not None and len(names) != len(values):
+        msg = f"{len(names)} names for {len(values)} groups"
+        raise ValueError(msg)
+
+    colour = theme.series[slot]
+    filled = [i for i, group in enumerate(values) if group.size]
+    line = {"color": colour, "linewidth": 1}
+    parts = ax.boxplot(
+        [values[i] for i in filled],
+        positions=filled,
+        widths=0.5,
+        patch_artist=True,
+        showcaps=False,
+        showfliers=not points,
+        # A see-through fill with a solid edge, so the box reads on every page.
+        boxprops={"facecolor": to_rgba(colour, 0.25), "edgecolor": colour, "linewidth": 1},
+        whiskerprops=line,
+        medianprops={"color": colour, "linewidth": 2},
+        flierprops={
+            "marker": "o",
+            "markersize": 3,
+            "markerfacecolor": "none",
+            "markeredgecolor": colour,
+        },
+        zorder=2,
+    )
+    if points:
+        rng = np.random.default_rng(seed)
+        for i in filled:
+            spread = rng.uniform(-0.12, 0.12, values[i].size)
+            ax.scatter(i + spread, values[i], s=8, color=colour, linewidths=0, zorder=3)
+    labels = list(names) if names is not None else []
+    ax.set_xticks(range(len(labels)), labels)
+    ax.set_xlim(-0.6, len(values) - 0.4)
+    category_axis(ax, "x")
+    return parts
 
 
 def callout(

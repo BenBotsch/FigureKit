@@ -176,6 +176,22 @@ empty.
 </details>
 
 <details>
+<summary><b>Box plots</b> of groups with every value as a dot</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/boxes-dark.svg">
+  <img src="docs/examples/boxes.svg" alt="Box plots of the inference time of three models over 40 runs each, every run a dot; ResNet18 is the slowest at about 21 ms per image, HOG + SVM the fastest at about 9 ms.">
+</picture>
+
+```python
+figkit.box_plot(ax, runs, theme, names=names, points=True)  # NaN left out, empty groups keep their place
+```
+
+Without `points` only the values beyond the whiskers are dots. `slot` picks the series colour.
+
+</details>
+
+<details>
 <summary><b>Small multiples</b> with shared axes, panel letters, confidence bands and a callout</summary>
 
 <picture>

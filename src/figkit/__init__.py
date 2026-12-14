@@ -44,6 +44,7 @@ from figkit.export import (
 from figkit.helpers import (
     band,
     bar_labels,
+    box_plot,
     callout,
     category_axis,
     colour_bar,
@@ -116,6 +117,7 @@ __all__ = [
     "Typography",
     "band",
     "bar_labels",
+    "box_plot",
     "callout",
     "canvas",
     "category_axis",
