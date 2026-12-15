@@ -8,8 +8,9 @@ section of that version.
 
 ### Changed
 
-- `figkit check --a11y` fails for a PNG without an SVG of the same name, whose colours it
-  cannot check. The PNG of a photo next to its WebP and the figures of `--opaque` need none.
+- `figkit check --a11y` fails for each PNG or PDF without an SVG of the same name, whose colours
+  it cannot check. Photos, a WebP and the PNG next to it, and the figures of `--opaque` need none,
+  so a directory with only such files now passes.
 
 ## [1.5.0] - 2026-12-14
 

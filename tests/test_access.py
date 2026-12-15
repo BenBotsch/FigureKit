@@ -11,6 +11,7 @@ from matplotlib.figure import Figure
 
 import figkit
 from figkit.access import check_figure, check_style, contrast, distance
+from figkit.check import check
 from figkit.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -183,7 +184,7 @@ def test_cli_checks_the_svgs_with_a11y_only(
     assert main(["check", str(tmp_path / "figs"), "--a11y"]) == 1
     assert f"label.svg: text {figkit.LIGHT.muted}" in capsys.readouterr().err
     assert main(["check", str(tmp_path / "paper"), "--width", "3.5", "--a11y"]) == 1
-    assert "--a11y cannot check the colours" in capsys.readouterr().err
+    assert "label.pdf: no label.svg, so --a11y cannot check its colours" in capsys.readouterr().err
 
 
 def test_cli_reports_a_broken_svg_with_a11y_instead_of_crashing(
@@ -215,3 +216,29 @@ def test_a11y_needs_an_svg_for_each_png_of_a_chart(
     assert "raster.png: no raster.svg, so --a11y cannot check its colours" in err
     assert "label.png" not in err
     assert "photo.png" not in err
+
+
+def test_a11y_passes_a_directory_of_photos_or_opaque_figures(tmp_path: Path) -> None:
+    draw = text_figure("#1d1e22")
+    figkit.render(tmp_path / "photos", "photo", draw, outputs=figkit.PHOTO)
+    figkit.render(tmp_path / "cards", "card", draw, outputs=figkit.CARD)
+
+    assert main(["check", str(tmp_path / "photos"), "--a11y"]) == 0
+    assert main(["check", str(tmp_path / "cards"), "--a11y"]) == 0
+
+
+def test_a11y_checks_the_svg_next_to_a_pdf_and_needs_one_per_pdf(tmp_path: Path) -> None:
+    def ink(theme: figkit.Theme) -> Figure:
+        figure: Figure = text_figure(theme.ink)(theme)
+        return figure
+
+    figkit.render(tmp_path, "both", ink, outputs=(figkit.SVG, figkit.PDF))
+    assert check(tmp_path, a11y=True) == []
+
+    figkit.render(tmp_path, "paper", ink, outputs=(figkit.PDF,))
+    assert check(tmp_path) == []
+    assert [p.split(":")[0] for p in check(tmp_path, a11y=True)] == ["paper-dark.pdf", "paper.pdf"]
+
+
+def test_a11y_fails_on_a_directory_without_figures(tmp_path: Path) -> None:
+    assert check(tmp_path, a11y=True) == ["no figures, so --a11y has no colours to check"]

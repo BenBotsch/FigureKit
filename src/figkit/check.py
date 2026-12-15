@@ -59,9 +59,9 @@ def check(
         style: Style that named the files; each file of a theme with a pair needs the file of
             that pair. By default the bundled style.
         a11y: Also check the colours that each SVG uses with
-            :func:`figkit.access.check_figure`, against the theme of its file name. A PNG
-            needs an SVG of the same name to be checked in its place, unless it is the PNG of
-            a photo next to its WebP.
+            :func:`figkit.access.check_figure`, against the theme of its file name. A PNG or
+            PDF needs an SVG of the same name to be checked in its place. A WebP is a photo
+            and needs none, nor does the PNG next to it.
 
     Returns:
         One message per problem, with the file it concerns.
@@ -96,20 +96,24 @@ def check(
             found = _pdf_problems(path, width)
         else:
             found = _raster_problems(path, width)
-            # A PNG of a chart has no colours to read; its SVG is checked in its place. A PNG
-            # next to a WebP of the same name is the fallback of a photo, which has no SVG.
-            if (
-                a11y
-                and path.suffix == ".png"
-                and not {f"{path.stem}.svg", f"{path.stem}.webp"} & names
-            ):
-                found.append(f"no {path.stem}.svg, so --a11y cannot check its colours")
+        if a11y and _lacks_svg(path, names):
+            found.append(f"no {path.stem}.svg, so --a11y cannot check its colours")
         problems += [f"{path.name}: {problem}" for problem in found]
-    if a11y and not any(p.suffix == ".svg" for p in files):
-        problems.append("*.svg: none, so --a11y cannot check the colours of the figures")
+    if a11y and not files:
+        problems.append("no figures, so --a11y has no colours to check")
     problems += _language_problems(files, style)
     problems += _manifest_problems(directory, names, [t.name for t in style.themes])
     return problems
+
+
+def _lacks_svg(path: Path, names: set[str]) -> bool:
+    """Whether the colours of a PNG or PDF stay unchecked, because no SVG stands in for it.
+
+    A WebP is a photo, whose colours follow no theme, and a PNG of the same name its copy.
+    """
+    if path.suffix == ".png" and f"{path.stem}.webp" in names:
+        return False
+    return path.suffix in {".png", ".pdf"} and f"{path.stem}.svg" not in names
 
 
 def _language_problems(files: Iterable[Path], style: Style) -> list[str]:
