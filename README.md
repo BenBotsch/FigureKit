@@ -193,6 +193,25 @@ NaN values are left out, and a group without values keeps its place.
 </details>
 
 <details>
+<summary><b>Values with intervals</b> and labelled status zones</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/intervals-dark.svg">
+  <img src="docs/examples/intervals.svg" alt="Latency p95 of four models with 95 % intervals: HOG + SVM, MobileNet and ResNet18 stay below the warning zone from 30 ms, ResNet50 is over the budget of 40 ms at 43.1 ms.">
+</picture>
+
+```python
+figkit.zone(ax, 30, 40, "warning", theme)
+figkit.zone(ax, 40, 60, "over budget", theme, status="critical")
+figkit.interval_plot(ax, p95, intervals, theme, names=names, fmt="{:.1f}")
+```
+
+`intervals` holds the ends `(low, high)` of each row, not distances from the value. A row with NaN stays empty. `zone`
+with `axis="y"` shades a range of the y axis.
+
+</details>
+
+<details>
 <summary><b>Small multiples</b> with shared axes, panel letters, confidence bands and a callout</summary>
 
 <picture>

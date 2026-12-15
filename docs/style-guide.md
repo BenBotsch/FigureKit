@@ -11,7 +11,8 @@ Decide what the figure has to show before drawing it.
 | --- | --- |
 | One headline number | Text or a card, not a chart |
 | Compare a few values | Horizontal bars, sorted, with the value at the end of each bar |
-| A value with its uncertainty | Dot with an interval line |
+| A value with its uncertainty | Dot with an interval line (`figkit.interval_plot`) |
+| The distribution of a measure in several groups | Box plots, with every value as a dot for small groups (`figkit.box_plot`) |
 | Change over time or training | Line with the final value labelled at its end |
 | Two categories against each other | Heatmap on the sequential ramp, counts in the cells (`figkit.heatmap`) |
 | A process or architecture | Boxes and arrows in `ink` and `muted`; colour only for groups |
@@ -25,8 +26,8 @@ Two measures with different units go into two charts. Never use a second y-axis.
   series goes into "other" or a second panel.
 - **Magnitude** uses `theme.ramp` (one hue, light to dark), for example a confusion matrix.
 - **Status** (`theme.status`: good, warning, serious, critical) is reserved for limits and states,
-  such as a drift alert line. It never serves as a series colour, and it always comes with a
-  text label.
+  such as a drift alert line or a warning range (`figkit.zone`). It never serves as a series
+  colour, and it always comes with a text label.
 - **Text** is never coloured by series. Titles and values use `ink`; axis labels, ticks, legends and
   notes use `secondary`. A coloured mark next to the text carries the identity.
 

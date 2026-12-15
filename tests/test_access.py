@@ -7,6 +7,7 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+from matplotlib.colors import to_hex, to_rgb, to_rgba
 from matplotlib.figure import Figure
 
 import figkit
@@ -242,3 +243,16 @@ def test_a11y_checks_the_svg_next_to_a_pdf_and_needs_one_per_pdf(tmp_path: Path)
 
 def test_a11y_fails_on_a_directory_without_figures(tmp_path: Path) -> None:
     assert check(tmp_path, a11y=True) == ["no figures, so --a11y has no colours to check"]
+
+
+@pytest.mark.parametrize("theme", figkit.THEMES, ids=lambda theme: theme.name)
+def test_zone_labels_keep_their_contrast_on_every_tint(theme: figkit.Theme) -> None:
+    for status in theme.status:
+        figure, ax = plt.subplots()
+        label = figkit.zone(ax, 0, 1, "zone", theme, status=status)
+        red, green, blue, alpha = to_rgba(ax.patches[0].get_facecolor())
+        for page in theme.pages:
+            mixed = alpha * np.array([red, green, blue]) + (1 - alpha) * np.array(to_rgb(page))
+            tint = to_hex((float(mixed[0]), float(mixed[1]), float(mixed[2])))
+            assert contrast(str(label.get_color()), tint) >= 4.5, (status, page)
+        plt.close(figure)

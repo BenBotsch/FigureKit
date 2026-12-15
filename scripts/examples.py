@@ -1,8 +1,9 @@
 """Render the example gallery in ``docs/examples`` from invented data.
 
 Run with ``uv run python scripts/examples.py``. The figures show the parts of the style: a line
-chart with direct labels, bars with values and a reference line, a heatmap, box plots, small
-multiples with confidence bands, a fit with its formula and a social card.
+chart with direct labels, bars with values and a reference line, a heatmap, box plots,
+intervals with status zones, small multiples with confidence bands, a fit with its formula and a
+social card.
 
 ``docs/examples/paper`` holds the fit as a PDF on a paper column of 3.5 in.
 
@@ -106,6 +107,22 @@ def boxes(theme: Theme) -> Figure:
     ax.set_ylabel("ms per image")
     figkit.grid(ax, "y")
     figkit.title(ax, "Inference time", theme, subtitle="40 runs per model, batch size 1")
+    return figure
+
+
+def intervals(theme: Theme) -> Figure:
+    """Latency of four models with confidence intervals and the zones of the latency budget."""
+    names = ["HOG + SVM", "MobileNet", "ResNet18", "ResNet50"]
+    p95 = [10.8, 14.6, 22.4, 43.1]
+    intervals = [(10.1, 11.7), (13.2, 16.3), (20.3, 24.9), (38.9, 47.6)]
+    figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 2.8))
+    figkit.zone(ax, 30, 40, "warning", theme)
+    figkit.zone(ax, 40, 60, "over budget", theme, status="critical")
+    figkit.interval_plot(ax, p95, intervals, theme, names=names, fmt="{:.1f}")
+    ax.set_xlim(0, 60)
+    ax.set_ylim(3.6, -0.9)  # Room for the names of the zones above the first row.
+    ax.set_xlabel("ms per image")
+    figkit.title(ax, "Latency p95", theme, subtitle="95 % bootstrap intervals, batch size 1")
     return figure
 
 
@@ -243,6 +260,7 @@ def main() -> None:
         ("bars", bars),
         ("heatmap", heatmap),
         ("boxes", boxes),
+        ("intervals", intervals),
         ("multiples", multiples),
         ("formula", formula),
     ):

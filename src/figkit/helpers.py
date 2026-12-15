@@ -201,6 +201,70 @@ def reference_line(
     )
 
 
+def zone(
+    ax: Axes,
+    low: float,
+    high: float,
+    label: str,
+    theme: Theme,
+    *,
+    status: str = "warning",
+    axis: Axis = "x",
+    where: float = 1.0,
+) -> Annotation:
+    """A shaded range of values with its label, such as the warning or alert range of a metric.
+
+    The zone lies behind everything else in a light tint of the status colour. The label names it,
+    because a status colour never stands alone.
+
+    Args:
+        ax: Axes to draw on; the zone widens their limits if it reaches beyond the data.
+        low: Lower end of the range; on a log axis above 0.
+        high: Upper end of the range.
+        label: Name of the zone, inside it at its lower end for ``axis="x"`` and below its upper
+            end for ``axis="y"``.
+        theme: Theme of the figure.
+        status: ``good``, ``warning``, ``serious`` or ``critical``.
+        axis: Axis of the values; ``x`` gives an upright zone, ``y`` a level one.
+        where: Position of the label along the zone, in axes coordinates.
+
+    Returns:
+        The label.
+
+    Raises:
+        ValueError: If the range is empty or not finite or the theme has no such status.
+    """
+    if not (np.isfinite(low) and np.isfinite(high) and low < high):
+        msg = f"a zone needs finite ends with low < high, got {low} and {high}"
+        raise ValueError(msg)
+    if status not in theme.status:
+        msg = f"no status {status!r}, the theme has {', '.join(theme.status)}"
+        raise ValueError(msg)
+    tint: dict[str, Any] = {
+        "color": theme.status[status],
+        "alpha": 0.14,  # Stronger tints cost the text on them its contrast.
+        "linewidth": 0,
+        "zorder": 0,
+    }
+    right = axis == "y" and where >= 0.5
+    if axis == "x":
+        ax.axvspan(low, high, **tint)
+    else:
+        ax.axhspan(low, high, **tint)
+    return ax.annotate(
+        label,
+        xy=(low, where) if axis == "x" else (where, high),
+        xycoords=ax.get_xaxis_transform() if axis == "x" else ax.get_yaxis_transform(),
+        xytext=(-4 if right else 4, -2),
+        textcoords="offset points",
+        ha="right" if right else "left",
+        va="top",
+        fontsize=theme.type.annotation,
+        color=theme.ink,
+        annotation_clip=False,
+    )
+
+
 def line_labels(
     ax: Axes,
     items: Sequence[tuple[float, float, str]],
@@ -417,6 +481,81 @@ def error_bars(
         capsize=0,
         zorder=3,
     )
+
+
+def interval_plot(
+    ax: Axes,
+    values: Sequence[float] | np.ndarray[Any, Any],
+    intervals: Sequence[tuple[float, float]] | np.ndarray[Any, Any],
+    theme: Theme,
+    *,
+    names: Sequence[str] | None = None,
+    slot: int = 0,
+    labels: Sequence[str] | None = None,
+    fmt: str = "{:.2f}",
+) -> list[Annotation]:
+    """Values with their uncertainty, one row each: a dot on the line of its interval.
+
+    The first row is at the top. The value stands right of its interval in ink,
+    which also reads on a :func:`zone`: formatted with ``fmt`` in the language of the figure, or
+    the text from ``labels``. A row with a NaN keeps its place and name but stays empty.
+
+    Args:
+        ax: Axes to draw on; the rows stand at 0, 1, 2 … on the y axis.
+        values: Value of each row, such as a mean.
+        intervals: ``(low, high)`` of each row, the ends and not the distances from the value.
+        theme: Theme of the figure.
+        names: Names of the rows; without them the axis has no ticks.
+        slot: Series colour of the dots and lines.
+        labels: Texts instead of the formatted values, one per row.
+        fmt: Format of the values.
+
+    Returns:
+        The value labels of the rows that are not empty.
+
+    Raises:
+        ValueError: If the lengths differ, no row is finite or a value is outside its interval.
+    """
+    middle = np.asarray(values, dtype=float).ravel()
+    rows = middle.size
+    for what, given in (("intervals", intervals), ("names", names), ("labels", labels)):
+        if given is not None and len(given) != rows:
+            msg = f"{len(given)} {what} for {rows} values"
+            raise ValueError(msg)
+    ends = np.asarray(intervals, dtype=float).reshape(rows, 2)
+    start, end = ends[:, 0], ends[:, 1]
+    finite = np.isfinite(middle) & np.isfinite(ends).all(axis=1)
+    filled = [i for i in range(rows) if finite[i]]
+    if not filled:
+        msg = f"an interval plot needs a finite row, got {rows} rows"
+        raise ValueError(msg)
+    for i in filled:
+        if not start[i] <= middle[i] <= end[i]:
+            msg = f"row {i}: {middle[i]:g} is outside its interval {start[i]:g} to {end[i]:g}"
+            raise ValueError(msg)
+
+    colour = theme.series[slot]
+    ax.hlines(filled, start[filled], end[filled], color=colour, linewidth=3, alpha=0.35, zorder=2)
+    ax.plot(middle[filled], filled, "o", color=colour, markersize=7, zorder=3)
+    ticks = list(names) if names is not None else []
+    ax.set_yticks(range(len(ticks)), ticks)
+    ax.set_ylim(rows - 0.4, -0.6)
+    category_axis(ax, "y")
+    return [
+        ax.annotate(
+            labels[i] if labels is not None else localize(fmt.format(middle[i])),
+            xy=(end[i], i),
+            xytext=(6, 0),
+            textcoords="offset points",
+            ha="left",
+            va="center",
+            fontfamily=mono(theme),
+            fontsize=theme.type.annotation,
+            color=theme.ink,
+            annotation_clip=False,
+        )
+        for i in filled
+    ]
 
 
 def box_plot(

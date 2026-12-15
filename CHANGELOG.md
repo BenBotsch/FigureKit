@@ -6,6 +6,13 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `interval_plot` draws values with their uncertainty, a dot on the line of its interval per row,
+  with the value next to it. A row with NaN keeps its place.
+- `zone` shades a range of values in a status colour and labels it, such as the warning and alert
+  range of a metric. The gallery shows both with the latency of four models.
+
 ### Changed
 
 - `figkit check --a11y` fails for each PNG or PDF without an SVG of the same name, whose colours

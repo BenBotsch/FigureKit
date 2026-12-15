@@ -753,3 +753,109 @@ def test_box_plot_renders_and_passes_the_checks(tmp_path: Path) -> None:
     paths = figkit.render(tmp_path, "boxes", draw)
     assert len(paths) == 4
     assert check(tmp_path, a11y=True) == []
+
+
+def test_interval_plot_draws_rows_from_the_top_and_keeps_empty_ones() -> None:
+    figure, ax = plt.subplots()
+    labels = figkit.interval_plot(
+        ax,
+        [0.5, np.nan, 0.8],
+        [(0.4, 0.6), (0.1, 0.2), (0.7, 0.95)],
+        figkit.DARK,
+        names=["a", "b", "c"],
+        slot=1,
+    )
+
+    assert [t.get_text() for t in labels] == ["0.50", "0.80"]
+    assert [t.xy for t in labels] == [(0.6, 0), (0.95, 2)]
+    segments = ax.collections[0].get_segments()  # type: ignore[attr-defined]
+    assert [s.tolist() for s in segments] == [[[0.4, 0], [0.6, 0]], [[0.7, 2], [0.95, 2]]]
+    assert list(np.asarray(ax.lines[0].get_xdata())) == [0.5, 0.8]
+    assert ax.lines[0].get_color() == figkit.DARK.series[1]
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["a", "b", "c"]
+    assert ax.get_ylim() == pytest.approx((2.6, -0.6))
+    plt.close(figure)
+
+
+def test_interval_plot_takes_texts_as_labels() -> None:
+    figure, ax = plt.subplots()
+    labels = figkit.interval_plot(
+        ax, [np.nan, 2], [(1, 3), (1, 3)], figkit.LIGHT, labels=["none", "2 of 3"]
+    )
+    assert [t.get_text() for t in labels] == ["2 of 3"]
+    assert len(ax.get_yticks()) == 0
+    plt.close(figure)
+
+
+@pytest.mark.parametrize(
+    ("values", "intervals", "options", "message"),
+    [
+        ([], [], {}, "needs a finite row, got 0 rows"),
+        ([np.nan], [(0, 1)], {}, "needs a finite row"),
+        ([1, 2], [(0, 3)], {}, "1 intervals for 2 values"),
+        ([1], [(0, 2)], {"names": ["a", "b"]}, "2 names for 1 values"),
+        ([1], [(0, 2)], {"labels": []}, "0 labels for 1 values"),
+        ([5], [(0.2, 0.3)], {}, "row 0: 5 is outside its interval 0.2 to 0.3"),
+    ],
+)
+def test_interval_plot_rejects_what_does_not_fit(
+    values: list[float], intervals: list[tuple[float, float]], options: dict[str, Any], message: str
+) -> None:
+    figure, ax = plt.subplots()
+    with pytest.raises(ValueError, match=message):
+        figkit.interval_plot(ax, values, intervals, figkit.LIGHT, **options)
+    plt.close(figure)
+
+
+def test_zone_shades_a_range_of_either_axis_behind_the_marks() -> None:
+    figure, (left, right) = plt.subplots(1, 2)
+    upright = figkit.zone(left, 2, 3, "warning", figkit.LIGHT)
+    level = figkit.zone(right, 2, 3, "alert", figkit.LIGHT, status="critical", axis="y")
+
+    for ax, status in ((left, "warning"), (right, "critical")):
+        patch = ax.patches[0]
+        assert patch.get_facecolor()[:3] == pytest.approx(to_rgb(figkit.LIGHT.status[status]))
+        assert patch.get_zorder() == 0
+    figure.canvas.draw()
+    for ax, label in ((left, upright), (right, level)):
+        zone, text = ax.patches[0].get_window_extent(), label.get_window_extent()
+        assert zone.x0 < text.x0
+        assert text.y1 < zone.y1
+    assert upright.get_horizontalalignment() == "left"
+    assert level.get_horizontalalignment() == "right"
+    plt.close(figure)
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "status", "message"),
+    [
+        (2, 2, "warning", "low < high"),
+        (3, 2, "warning", "low < high"),
+        (0, float("inf"), "warning", "finite ends"),
+        (0, 1, "bad", "no status 'bad', the theme has good"),
+    ],
+)
+def test_zone_rejects_empty_ranges_and_unknown_status(
+    low: float, high: float, status: str, message: str
+) -> None:
+    figure, ax = plt.subplots()
+    with pytest.raises(ValueError, match=message):
+        figkit.zone(ax, low, high, "zone", figkit.LIGHT, status=status)
+    plt.close(figure)
+
+
+def test_interval_plot_values_follow_the_language(tmp_path: Path) -> None:
+    found: list[str] = []
+
+    def draw(language: str, theme: figkit.Theme) -> Figure:
+        figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 2))
+        figkit.zone(ax, 0.8, 1, "good", theme, status="good")
+        labels = figkit.interval_plot(ax, [0.5], [(0.4, 0.6)], theme, names=["a"])
+        found.append(f"{language} {labels[0].get_text()}")
+        return figure
+
+    text = {code: figkit.Caption("Title", "Alt text.") for code in ("en", "de")}
+    figkit.write_manifest(tmp_path, [figkit.page(tmp_path, "intervals", draw, text)])
+
+    assert set(found) == {"en 0.50", "de 0,50"}
+    assert check(tmp_path, a11y=True) == []

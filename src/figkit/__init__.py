@@ -53,6 +53,7 @@ from figkit.helpers import (
     heatmap,
     hex_colour,
     ink_on,
+    interval_plot,
     legend_top,
     line_labels,
     mono,
@@ -64,6 +65,7 @@ from figkit.helpers import (
     small_multiples,
     title,
     value,
+    zone,
 )
 from figkit.language import headless, language, localize, number
 from figkit.manifest import Caption, page
@@ -130,6 +132,7 @@ __all__ = [
     "heatmap",
     "hex_colour",
     "ink_on",
+    "interval_plot",
     "language",
     "legend_top",
     "line_labels",
@@ -158,4 +161,5 @@ __all__ = [
     "tokens",
     "value",
     "write_manifest",
+    "zone",
 ]
