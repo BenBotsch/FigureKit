@@ -6,6 +6,14 @@ section of that version.
 
 ## [Unreleased]
 
+### Changed
+
+- An image that matplotlib embeds in an SVG, such as the cells of a `heatmap`, is compressed by
+  figkit itself and no longer by the zlib of Python. Python 3.14 ships zlib-ng, which writes other
+  bytes than the zlib of 3.12 and 3.13, so the same figure gave different SVGs on different Python
+  versions. Now the bytes are the same on every version and platform. An SVG with such an image
+  changes once, as the gallery's `heatmap.svg` does, and is about 3.5 KB larger.
+
 ## [1.6.0] - 2026-12-15
 
 ### Added

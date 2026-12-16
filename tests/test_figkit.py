@@ -1,6 +1,9 @@
+import base64
+import io
 import re
 import subprocess
 import sys
+import zlib
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -206,6 +209,40 @@ def test_embedded_images_do_not_depend_on_the_png_compression(
 
     assert first[0].read_bytes() == second[0].read_bytes()
     assert b"data:image/png" in first[0].read_bytes()
+
+
+def test_embedded_images_do_not_depend_on_the_zlib_of_python(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def heatmap(theme: figkit.Theme) -> Figure:
+        figure, ax = plt.subplots(figsize=(4, 3))
+        ax.imshow(np.arange(36).reshape(6, 6), cmap="Blues")
+        return figure
+
+    first = figkit.render(tmp_path / "a", "h", heatmap, (figkit.SVG,), (figkit.LIGHT,))
+    # Python 3.14 ships zlib-ng, which compresses the same bytes to other bytes than the zlib
+    # of 3.12 and 3.13; another level stands in for it.
+    compress = zlib.compress
+    monkeypatch.setattr(zlib, "compress", lambda data, *args, **kwargs: compress(data, 1))
+    second = figkit.render(tmp_path / "b", "h", heatmap, (figkit.SVG,), (figkit.LIGHT,))
+
+    assert first[0].read_bytes() == second[0].read_bytes()
+
+
+def test_embedded_image_is_a_png_with_the_colours_of_the_cells(tmp_path: Path) -> None:
+    def cells(theme: figkit.Theme) -> Figure:
+        figure, ax = plt.subplots(figsize=(4, 3))
+        ax.imshow(np.array([[0, 1], [2, 3]]), cmap="Blues", interpolation="nearest")
+        return figure
+
+    [path] = figkit.render(tmp_path, "cells", cells, (figkit.SVG,), (figkit.LIGHT,))
+    embedded = re.search(rb'data:image/png;base64,\n([A-Za-z0-9+/=]+)"', path.read_bytes())
+
+    assert embedded is not None
+    with Image.open(io.BytesIO(base64.b64decode(embedded[1]))) as image:
+        assert image.format == "PNG"
+        pixels = np.asarray(image.convert("RGBA")).reshape(-1, 4)
+    assert len(np.unique(pixels, axis=0)) == 4
 
 
 def test_svg_files_end_lines_with_lf_on_every_platform(tmp_path: Path) -> None:

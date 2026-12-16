@@ -32,6 +32,7 @@ from matplotlib.text import Text
 from matplotlib.transforms import Bbox
 from PIL import Image
 
+from figkit import deflate
 from figkit.language import localize_ticks, speaking
 from figkit.theme import DEFAULT, TYPE, Style, Theme, styled
 
@@ -169,7 +170,8 @@ def _portable_images(svg: bytes) -> bytes:
     matplotlib embeds images, such as a heatmap drawn with ``imshow``, as PNGs that Pillow
     compresses with the zlib of its build. Linux and Windows builds compress the same pixels to
     different bytes, and matplotlib derives the image id from them. Writing the PNG again with
-    Python's zlib and deriving the id from that PNG keeps the file the same on every platform.
+    :mod:`figkit.deflate` and deriving the id from that PNG keeps the file the same on every
+    platform. Python's own zlib does not do that, since Python 3.14 ships zlib-ng.
     """
 
     def rewrite(match: re.Match[bytes]) -> bytes:
@@ -202,7 +204,7 @@ def _png(rgba: np.ndarray[Any, np.dtype[np.uint8]]) -> bytes:
     return (
         _PNG_SIGNATURE
         + chunk(b"IHDR", header)
-        + chunk(b"IDAT", zlib.compress(raw, 9))
+        + chunk(b"IDAT", deflate.compress(raw))
         + chunk(b"IEND", b"")
     )
 
