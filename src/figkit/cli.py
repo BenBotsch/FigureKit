@@ -64,7 +64,7 @@ def _run(argv: Sequence[str] | None) -> int:
         action="store_true",
         help=(
             "check the contrast of text, the colour-blind separation of series and the ramp, "
-            "in the style and in the SVGs of the directories"
+            "in the style and in the SVGs of the directories, and the alt texts of figures.json"
         ),
     )
     checker.add_argument(

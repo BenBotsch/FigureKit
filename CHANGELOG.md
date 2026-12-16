@@ -6,6 +6,15 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `figkit check --a11y` also checks the alt texts of a `figures.json`, a new check of a minor
+  version. Per language it fails an alt text that repeats the title, has fewer than 4 words and
+  fewer than 25 characters, starts with "image of" or "Bild von" or with the kind of chart
+  without a number in the text, has more than 300 characters, or is the same text as the one of
+  an earlier language. A missing alt text is still reported without `--a11y`, and `figkit embed`
+  does not judge the texts. The messages are `figures.json: NAME alt in CODE ...`.
+
 ### Changed
 
 - An image that matplotlib embeds in an SVG, such as the cells of a `heatmap`, is compressed by

@@ -891,7 +891,14 @@ def test_interval_plot_values_follow_the_language(tmp_path: Path) -> None:
         found.append(f"{language} {labels[0].get_text()}")
         return figure
 
-    text = {code: figkit.Caption("Title", "Alt text.") for code in ("en", "de")}
+    text = {
+        "en": figkit.Caption(
+            "Latency", "One model at 0.50, between 0.40 and 0.60, in the good zone."
+        ),
+        "de": figkit.Caption(
+            "Latenz", "Ein Modell bei 0,50, zwischen 0,40 und 0,60, in der guten Zone."
+        ),
+    }
     figkit.write_manifest(tmp_path, [figkit.page(tmp_path, "intervals", draw, text)])
 
     assert set(found) == {"en 0.50", "de 0,50"}

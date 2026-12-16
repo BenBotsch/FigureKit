@@ -149,3 +149,8 @@ Slides, LinkedIn and tools without SVG take the PNG.
 Write what the figure shows, not what it looks like. Give the finding and the numbers that carry
 it, in one or two sentences. "Bar chart of recall" is not an alt text; "Recall per class: all
 classes above 80 % except rolled-in scale at 74 %" is.
+
+`figkit check --a11y` reads the alt texts of `figures.json` against this. Per language it fails a text
+that repeats the title, has fewer than 4 words and fewer than 25 characters, starts with "image of" or with the
+kind of chart and has no number (English and German), has more than 300 characters, or equals the
+text of another language. It cannot tell whether a text is true; that stays a matter of review.

@@ -1,7 +1,8 @@
 """Checks of figures for CI.
 
 A directory is checked for light/dark and language pairs, transparency, widths, file sizes and
-its ``figures.json``; a stylesheet for the page colours that the figures share with it.
+its ``figures.json``; a stylesheet for the page colours that the figures share with it. With
+``a11y`` the colours of the SVGs and the alt texts are checked as well.
 """
 
 import re
@@ -31,6 +32,28 @@ _LANGUAGE = re.compile(r"^(?P<name>.+)\.(?P<language>[a-z]{2})$")
 _CSS_COLOUR = re.compile(
     r"--color-([\w-]+):\s*light-dark\(\s*(#[0-9a-fA-F]{6})\s*,\s*(#[0-9a-fA-F]{6})"
 )
+# Alt texts with --a11y, after docs/style-guide.md: the finding and the numbers that carry it, in
+# one or two sentences. A text of fewer words is still long enough if it has this many characters,
+# which a language written without spaces needs.
+MIN_ALT_WORDS = 4
+MIN_ALT_CHARS = 25
+MAX_ALT_CHARS = 300
+# What a screen reader says anyway, "image of ...", and the kind of chart at the place of the
+# finding, "bar chart of ...". By language code; the other languages are not checked for them.
+_ANNOUNCED = {
+    "en": re.compile(
+        r"(?:an?\s+)?(?:image|picture|photo|photograph|graphic)\s+(?:of|showing)\b", re.I
+    ),
+    "de": re.compile(
+        r"(?:ein\s+)?(?:bild|foto|grafik|abbildung)\s+(?:von|vom|der|des|zeigt)\b", re.I
+    ),
+}
+_KIND = {
+    "en": re.compile(
+        r"(?:(?:bar|line|box|scatter|pie|area)\s+)?(?:chart|graph|plot)\b|diagram\b|heatmap\b", re.I
+    ),
+    "de": re.compile(r"(?:balken|linien|säulen|streu|kuchen)?diagramm\b|heatmap\b|boxplot\b", re.I),
+}
 
 
 def _figure_name(path: Path, style: Style) -> str:
@@ -61,7 +84,8 @@ def check(
         a11y: Also check the colours that each SVG uses with
             :func:`figkit.access.check_figure`, against the theme of its file name. A PNG or
             PDF needs an SVG of the same name to be checked in its place. A WebP is a photo
-            and needs none, nor does the PNG next to it.
+            and needs none, nor does the PNG next to it. The alt texts of ``figures.json`` are
+            checked for more than being there, see :func:`alt_problems`.
 
     Returns:
         One message per problem, with the file it concerns.
@@ -102,7 +126,7 @@ def check(
     if a11y and not files:
         problems.append("no figures, so --a11y has no colours to check")
     problems += _language_problems(files, style)
-    problems += _manifest_problems(directory, names, [t.name for t in style.themes])
+    problems += _manifest_problems(directory, names, [t.name for t in style.themes], a11y)
     return problems
 
 
@@ -131,11 +155,14 @@ def _language_problems(files: Iterable[Path], style: Style) -> list[str]:
     ]
 
 
-def _manifest_problems(directory: Path, names: set[str], modes: Sequence[str]) -> list[str]:
+def _manifest_problems(
+    directory: Path, names: set[str], modes: Sequence[str], a11y: bool = False
+) -> list[str]:
     """``figures.json`` lists exactly the files of the directory, each with its texts.
 
     The file may be edited by hand, so every part of it is checked for its type and a broken
-    part is reported instead of failing the check.
+    part is reported instead of failing the check. With ``a11y`` the alt texts are checked for
+    more than being there, see :func:`alt_problems`.
     """
     try:
         content = manifest.contents(directory)
@@ -148,6 +175,8 @@ def _manifest_problems(directory: Path, names: set[str], modes: Sequence[str]) -
     listed: set[str] = set()
     for index, entry in enumerate(figures):
         problems += entry_problems(entry, index, codes, names, listed, modes)
+        if a11y:
+            problems += alt_problems(entry, index, codes)
     page_files = {n for n in names if Path(n).suffix in (".svg", ".webp")}
     problems += [
         f"{file}: not in {manifest.FILE}, so the page has no alt text for it"
@@ -167,7 +196,7 @@ def entry_problems(
     """Problems of one figure in the manifest; adds the files it lists to ``listed``."""
     if not isinstance(entry, dict):
         return [f"{manifest.FILE}: figure {index + 1} is not an object"]
-    name = entry.get("name") or f"figure {index + 1}"
+    name = _entry_name(entry, index)
     problems = []
     for code in codes:
         for key in ("title", "alt"):
@@ -189,6 +218,70 @@ def entry_problems(
             if file not in names:
                 problems.append(f"{manifest.FILE}: {name} lists {file}, which does not exist")
     return problems
+
+
+def _entry_name(entry: dict[str, object], index: int) -> str:
+    """Name of a figure in the manifest for messages, its place if it has none."""
+    return str(entry.get("name") or f"figure {index + 1}")
+
+
+def alt_problems(entry: object, index: int, codes: Sequence[str]) -> list[str]:
+    """Alt texts of one figure in the manifest that cannot stand in for the figure.
+
+    An alt text that is missing is reported by :func:`entry_problems`, not here. Per language
+    the first flaw is named: the text repeats the title, is too short, starts with "image of",
+    names the kind of chart without a number, or is longer than a screen reader should read. A
+    text that equals the one of an earlier language is not translated.
+
+    Args:
+        entry: Figure of the manifest, as read from ``figures.json``.
+        index: Place of the figure in the manifest, to name it if it has no name.
+        codes: Language codes of the manifest, in its order.
+
+    Returns:
+        One message per flawed alt text.
+    """
+    if not isinstance(entry, dict):
+        return []
+    name = _entry_name(entry, index)
+    alts, titles = entry.get("alt"), entry.get("title")
+    problems = []
+    first: dict[str, str] = {}
+    for code in codes:
+        alt = alts.get(code) if isinstance(alts, dict) else None
+        if not isinstance(alt, str) or not alt.strip():
+            continue
+        title = titles.get(code) if isinstance(titles, dict) else None
+        flaw = _alt_flaw(alt, title if isinstance(title, str) else "", code)
+        earlier = first.setdefault(_plain(alt), code)
+        if flaw is None and earlier != code:
+            flaw = f"is the text of {earlier}, not translated"
+        if flaw is not None:
+            problems.append(f"{manifest.FILE}: {name} alt in {code} {flaw}")
+    return problems
+
+
+def _plain(text: str) -> str:
+    """Text to compare: one case, single spaces, without the full stop that ends it."""
+    return " ".join(text.split()).casefold().rstrip(".:;!? ")
+
+
+def _alt_flaw(alt: str, title: str, code: str) -> str | None:
+    """First flaw of an alt text in the language ``code``, or ``None``."""
+    text = " ".join(alt.split())
+    if title.strip() and _plain(text) == _plain(title):
+        return "repeats the title, give the finding"
+    words = len(text.split())
+    if words < MIN_ALT_WORDS and len(text) < MIN_ALT_CHARS:
+        return f"has {words} word{'' if words == 1 else 's'}, give the finding in a sentence"
+    announced, kind = _ANNOUNCED.get(code), _KIND.get(code)
+    if announced and announced.match(text):
+        return "starts with 'image of', a screen reader says that already"
+    if kind and kind.match(text) and not any(c.isdigit() for c in text):
+        return "names the kind of chart without a number, give the finding"
+    if len(text) > MAX_ALT_CHARS:
+        return f"has {len(text)} characters, more than {MAX_ALT_CHARS}; shorten it to the finding"
+    return None
 
 
 def check_tokens(css: Path, style: Style | None = None) -> list[str]:

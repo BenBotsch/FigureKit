@@ -51,7 +51,7 @@ every run, and checks them in CI.
   included, with a `figures.json` of titles and alt texts.
 - **Checked in CI.** `figkit check` fails on missing theme or language pairs, opaque backgrounds,
   figures off the canvas, small text, oversized files, missing alt texts and page colours that
-  differ from the website's stylesheet.
+  differ from the website's stylesheet; `--a11y` also fails on alt texts that give no finding.
 
 ### Why not a matplotlib style sheet?
 
@@ -462,7 +462,7 @@ writes to `--output`; a file in version 2 stays as it is.
 | `--opaque NAME` | Figure that is opaque on purpose; repeatable, default `card`. |
 | `--any-width` | Does not require the fixed canvas width of web figures. |
 | `--width INCHES` | Requires this canvas width instead of 6.4 in, such as 3.5 for `COLUMN`. |
-| `--a11y` | Checks the colours of the style: text contrast (WCAG), the separation of neighbouring series under protanopia, deuteranopia and normal vision, and an evenly stepped ramp. Works without a directory. With directories it also checks each SVG: every text colour needs 4.5:1 on the page or on a fill, and series drawn together need the same separation. A PNG or PDF needs an SVG of the same name, which is checked in its place; photos (a WebP and the PNG next to it) and opaque figures need none. |
+| `--a11y` | Checks the colours of the style: text contrast (WCAG), the separation of neighbouring series under protanopia, deuteranopia and normal vision, and an evenly stepped ramp. Works without a directory. With directories it also checks each SVG: every text colour needs 4.5:1 on the page or on a fill, and series drawn together need the same separation. A PNG or PDF needs an SVG of the same name, which is checked in its place; photos (a WebP and the PNG next to it) and opaque figures need none. A `figures.json` in the directory gets its alt texts checked for more than being there: one that repeats the title, has fewer than 4 words and fewer than 25 characters, starts with "image of" or names the kind of chart without a number (English and German), has more than 300 characters, or is the same in two languages. |
 
 The exit code is 1 on any problem:
 
