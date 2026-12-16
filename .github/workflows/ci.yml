@@ -12,7 +12,7 @@ jobs:
       matrix:
         # Windows too: the SVGs must be byte-identical on every platform, LF line ends included.
         os: [ubuntu-24.04, windows-2025]
-        python: ["3.12", "3.13"]
+        python: ["3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     env:
       UV_PYTHON: ${{ matrix.python }}
@@ -29,9 +29,12 @@ jobs:
       - run: uv run figkit check docs/examples --a11y
       - run: uv run figkit check docs/examples/paper --width 3.5
       - run: uv run figkit check docs/examples/style --a11y --style docs/examples/style/tokens.json
-      # The committed gallery must come out of the script unchanged on this platform.
+      # The committed gallery must come out of the script unchanged on this platform. Not with
+      # Python 3.14: its zlib is zlib-ng, which compresses the PNG inside the heatmap SVG to other
+      # bytes than the zlib of 3.12 and 3.13. The script still runs, so the drawing is tested.
       - run: uv run python scripts/examples.py
-      - run: git diff --exit-code -- "docs/examples/*.svg" "docs/readme/*.svg"
+      - if: matrix.python != '3.14'
+        run: git diff --exit-code -- "docs/examples/*.svg" "docs/readme/*.svg"
       # The wheel must hold the fonts, tokens and licences that src/ has.
       - run: uv build
       - run: bash scripts/check_package.sh
