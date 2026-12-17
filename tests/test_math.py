@@ -10,7 +10,9 @@ from matplotlib.figure import Figure
 from matplotlib.mathtext import MathTextParser
 
 import figkit
-from figkit.theme import TOKENS, rc, register_fonts, styled
+from figkit.fonts import register_fonts
+from figkit.rcparams import rc, styled
+from figkit.theme import TOKENS
 
 
 def bundled() -> dict[str, Any]:

@@ -22,6 +22,12 @@ section of that version.
   bytes than the zlib of 3.12 and 3.13, so the same figure gave different SVGs on different Python
   versions. Now the bytes are the same on every version and platform. An SVG with such an image
   changes once, as the gallery's `heatmap.svg` does, and is about 3.5 KB larger.
+- The submodules are split by task. Everything public stays in `figkit` and works as before,
+  but code that imported an internal module must follow: `figkit.helpers` became the package
+  `figkit.plots` (`axes`, `annotate`, `charts`, `colour`, `layout`), `figkit.theme` lost
+  `register_fonts` and `FONTS` to `figkit.fonts` and `rc` and `styled` to `figkit.rcparams`, and
+  `figkit.cli` is a package with one module per command. `figkit` and `python -m figkit.cli`
+  behave as before.
 
 ## [1.6.0] - 2026-12-15
 

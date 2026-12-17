@@ -20,7 +20,7 @@ import figkit
 from figkit.check import BUDGET, PHOTO_PNG_BUDGET, check
 from figkit.cli import main
 from figkit.export import palette
-from figkit.theme import FONTS
+from figkit.fonts import FONTS
 
 
 def chart(theme: figkit.Theme, width: float = 6.4) -> Figure:
@@ -64,7 +64,7 @@ def test_fonts_resolve_when_the_package_path_is_spelled_differently(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # Like a Windows 8.3 short path: another spelling of the same folder.
-    monkeypatch.setattr("figkit.theme.FONTS", FONTS / ".." / FONTS.name)
+    monkeypatch.setattr("figkit.fonts.FONTS", FONTS / ".." / FONTS.name)
 
     assert figkit.register_fonts() == ("Bricolage Grotesque", "JetBrains Mono")
 

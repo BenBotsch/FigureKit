@@ -15,7 +15,7 @@ from matplotlib.colors import ListedColormap
 from matplotlib.figure import Figure
 
 from figkit.export import WEB, WEB_WIDTH, Output, render
-from figkit.helpers import (
+from figkit.plots import (
     category_axis,
     grid,
     ink_on,

@@ -41,7 +41,12 @@ from figkit.export import (
     render,
     save,
 )
-from figkit.helpers import (
+from figkit.fonts import register_fonts
+from figkit.language import headless, language, localize, number
+from figkit.manifest import Caption, page
+from figkit.manifest import entry as page_entry
+from figkit.manifest import write as write_manifest
+from figkit.plots import (
     band,
     bar_labels,
     box_plot,
@@ -67,11 +72,8 @@ from figkit.helpers import (
     value,
     zone,
 )
-from figkit.language import headless, language, localize, number
-from figkit.manifest import Caption, page
-from figkit.manifest import entry as page_entry
-from figkit.manifest import write as write_manifest
 from figkit.project import Project, project, project_style
+from figkit.rcparams import rc, styled
 from figkit.theme import (
     DARK,
     DEFAULT,
@@ -84,9 +86,6 @@ from figkit.theme import (
     Typography,
     load_style,
     parse_style,
-    rc,
-    register_fonts,
-    styled,
     tokens,
 )
 

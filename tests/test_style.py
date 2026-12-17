@@ -12,7 +12,8 @@ from matplotlib.figure import Figure
 
 import figkit
 from figkit.check import check, check_tokens
-from figkit.theme import FONTS, TOKENS
+from figkit.fonts import FONTS
+from figkit.theme import TOKENS
 
 
 def rename(font: TTFont, family: str, style: str) -> None:

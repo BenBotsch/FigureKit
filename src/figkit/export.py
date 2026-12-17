@@ -34,7 +34,8 @@ from PIL import Image
 
 from figkit import deflate
 from figkit.language import localize_ticks, speaking
-from figkit.theme import DEFAULT, TYPE, Style, Theme, styled
+from figkit.rcparams import styled
+from figkit.theme import DEFAULT, TYPE, Style, Theme
 
 Draw = Callable[[Theme], Figure]
 
