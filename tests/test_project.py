@@ -305,3 +305,10 @@ def test_migrate_does_not_overwrite_a_backup_or_an_output(tmp_path: Path) -> Non
     assert tokens.read_bytes() == before
     assert (tmp_path / "tokens.json.bak").read_text(encoding="utf-8") == "old"
     assert (tmp_path / "new.json").read_text(encoding="utf-8") == "other"
+
+
+def test_init_refuses_a_pyproject_that_is_not_toml(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text("[tool.figkit", encoding="utf-8")
+
+    with pytest.raises(figkit.StyleError, match="not TOML"):
+        init(tmp_path, Path("tokens.json"))

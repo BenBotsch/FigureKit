@@ -283,3 +283,19 @@ def test_check_needs_into(folder: Path, capsys: pytest.CaptureFixture[str]) -> N
     publish(folder, entry("a"))
     assert main(["embed", "docs/figs", "--check"]) == 1
     assert "--check needs --into" in capsys.readouterr().err
+
+
+def test_into_reports_a_file_that_cannot_be_written(
+    folder: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    publish(folder, entry("a"))
+    Path("README.md").write_text(f"{START}\nalt\n{END}\n", encoding="utf-8")
+
+    def refuse(path: Path, text: str) -> None:
+        msg = "disk full"
+        raise OSError(msg)
+
+    monkeypatch.setattr("figkit.cli.cmd_embed.write_atomic", refuse)
+
+    assert main(["embed", "docs/figs", "--into", "README.md"]) == 1
+    assert "disk full" in capsys.readouterr().err

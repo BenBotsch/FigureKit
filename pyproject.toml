@@ -101,6 +101,6 @@ omit = ["*/figkit/cli/__main__.py"]
 
 # The floor lies a little below the measured 97 %, so a new path without a test fails CI.
 [tool.coverage.report]
-fail_under = 96
+fail_under = 98
 show_missing = true
 skip_covered = true
