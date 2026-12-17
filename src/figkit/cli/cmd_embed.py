@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 
 from figkit.embed import END, START, embed, into
-from figkit.project import _write_atomic, project
+from figkit.fsutil import write_atomic
+from figkit.project import project
 from figkit.theme import StyleError, load_style
 
 
@@ -103,7 +104,7 @@ def _embed_into(path: Path, pictures: list[str], *, check: bool) -> int:
         )
         return 1
     try:
-        _write_atomic(path, new)
+        write_atomic(path, new)
     except OSError as error:
         print(f"{path}: {error}", file=sys.stderr)
         return 1
