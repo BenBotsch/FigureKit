@@ -152,6 +152,69 @@ def multiples(theme: Theme) -> Figure:
     return figure
 
 
+def histogram(theme: Theme) -> Figure:
+    """Inference time of one model over 400 runs."""
+    rng = np.random.default_rng(3)
+    runs = rng.lognormal(np.log(21.0), 0.12, 400)
+    figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 3.0))
+    figkit.histogram(ax, runs, theme, bins=20)
+    ax.set_xlabel("ms per image")
+    ax.set_ylabel("runs")
+    figkit.grid(ax, "y")
+    figkit.title(ax, "Inference time of ResNet18", theme, subtitle="400 runs, batch size 1")
+    return figure
+
+
+def stacked(theme: Theme) -> Figure:
+    """Errors of three models on the test split, by kind."""
+    models = ["ResNet18", "HOG + SVM", "MobileNet"]
+    kinds = ["missed defect", "wrong class", "false alarm"]
+    errors = [[12, 31, 17], [9, 26, 14], [5, 22, 9]]
+    figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 2.8))
+    figkit.stacked_bars(
+        ax, errors, theme, names=models, series=kinds, horizontal=True, fmt="{:.0f}"
+    )
+    figkit.legend_top(ax)
+    figkit.grid(ax, "x")
+    ax.set_xlabel("errors on 1800 images")
+    figkit.title(ax, "Errors by kind", theme)
+    return figure
+
+
+def slope(theme: Theme) -> Figure:
+    """Recall per class before and after augmentation, the weakest class highlighted."""
+    after = [0.93, 0.81, 0.99, 0.88, 0.84, 0.96]
+    before = [0.92, 0.80, 0.99, 0.86, 0.74, 0.95]
+    figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 3.6))
+    figkit.slope_chart(
+        ax, before, after, theme, names=CLASSES, columns=("baseline", "augmented"), highlight=[4]
+    )
+    figkit.title(ax, "Recall per class", theme, subtitle="Rolled-in scale gains 10 points")
+    return figure
+
+
+def scatter(theme: Theme) -> Figure:
+    """Speed against quality of six models."""
+    models = {
+        "HOG + SVM": (10.8, 0.857),
+        "MobileNet": (14.6, 0.93),
+        "ResNet18": (22.4, 0.971),
+        "ResNet50": (43.1, 0.983),
+        "EfficientNet": (31.0, 0.974),
+        "ViT-S": (38.5, 0.953),
+    }
+    figure, ax = plt.subplots(figsize=(figkit.WEB_WIDTH, 3.4))
+    ax.set_xlim(0, 55)
+    ax.set_ylim(0.84, 1.0)
+    ax.set_xlabel("ms per image")
+    ax.set_ylabel("macro $F_1$")
+    figkit.grid(ax, "y")
+    figkit.title(ax, "Speed and quality", theme, subtitle="Test split, batch size 1")
+    x, y = zip(*models.values(), strict=True)
+    figkit.labelled_scatter(ax, x, y, list(models), theme)
+    return figure
+
+
 def formula(theme: Theme, width: float = figkit.WEB_WIDTH) -> Figure:
     """Training loss with error bars and a fitted exponential decay, its formula on the chart."""
     rng = np.random.default_rng(2)
@@ -260,6 +323,10 @@ def main() -> None:
         ("bars", bars),
         ("heatmap", heatmap),
         ("boxes", boxes),
+        ("histogram", histogram),
+        ("stacked", stacked),
+        ("slope", slope),
+        ("scatter", scatter),
         ("intervals", intervals),
         ("multiples", multiples),
         ("formula", formula),

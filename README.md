@@ -193,6 +193,82 @@ NaN values are left out, and a group without values keeps its place.
 </details>
 
 <details>
+<summary><b>Histogram</b> of one measure</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/histogram-dark.svg">
+  <img src="docs/examples/histogram.svg" alt="Histogram of 400 inference times of ResNet18: most runs take between 19 and 23 ms per image, a few slow runs reach 31 ms.">
+</picture>
+
+```python
+figkit.histogram(ax, runs, theme, bins=20)
+```
+
+`bins` is a count, the edges or a rule such as `"fd"`; `limits` cuts the sample, and `density=True`
+shows the share per unit instead of the count. NaN values are left out. To compare groups, use
+`box_plot` or small multiples with shared axes.
+
+</details>
+
+<details>
+<summary><b>Stacked bars</b> of parts of a whole</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/stacked-dark.svg">
+  <img src="docs/examples/stacked.svg" alt="Stacked bars of the errors of three models on 1800 images, by kind: HOG + SVM makes 79 errors, ResNet18 only 26.">
+</picture>
+
+```python
+figkit.stacked_bars(
+    ax, errors, theme, names=models, series=kinds, horizontal=True, fmt="{:.0f}"
+)
+figkit.legend_top(ax)
+```
+
+`errors` has one row per series and one column per category, and no value is negative. `fmt`
+writes the value into its segment, in the ink that reads on the colour; empty segments stay blank.
+
+</details>
+
+<details>
+<summary><b>Slope chart</b> of the change between two points</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/slope-dark.svg">
+  <img src="docs/examples/slope.svg" alt="Slope chart of the recall of six defect classes before and after augmentation: rolled-in scale rises from 0.74 to 0.84, the other classes change by at most 0.02.">
+</picture>
+
+```python
+figkit.slope_chart(
+    ax, before, after, theme, names=classes, columns=("baseline", "augmented"), highlight=[4]
+)
+```
+
+Every line carries its name and values at both ends, so the figure needs no legend. `highlight`
+keeps the series colour for the lines it names and mutes the rest. Call it once the figure size is
+final, as with `line_labels`.
+
+</details>
+
+<details>
+<summary><b>Scatter plot</b> with a name at every point</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/scatter-dark.svg">
+  <img src="docs/examples/scatter.svg" alt="Scatter plot of six models by inference time and macro F1: HOG + SVM is fastest at 10.8 ms and weakest at 0.86, ResNet50 is slowest at 43.1 ms with 0.98.">
+</picture>
+
+```python
+figkit.labelled_scatter(ax, latency, f1, names, theme)
+```
+
+Each name goes to the first of eight places around its point where it covers no other name or
+point and stays inside the axes; `labelled_scatter` places them after the limits are set. Points
+with NaN are left out.
+
+</details>
+
+<details>
 <summary><b>Values with intervals</b> and labelled status zones</summary>
 
 <picture>

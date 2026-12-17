@@ -13,6 +13,10 @@ Decide what the figure has to show before drawing it.
 | Compare a few values | Horizontal bars, sorted, with the value at the end of each bar |
 | A value with its uncertainty | Dot with an interval line (`figkit.interval_plot`) |
 | The distribution of a measure in several groups | Box plots, with every value as a dot for small groups (`figkit.box_plot`) |
+| The distribution of one measure | Histogram, with the bins chosen by the data (`figkit.histogram`) |
+| Parts of a whole in a few categories | Stacked bars, the values written into the segments (`figkit.stacked_bars`) |
+| The change of several items between two points | Slope chart with the names at both ends (`figkit.slope_chart`) |
+| Two measures of a few named items | Scatter plot with a name at every point (`figkit.labelled_scatter`) |
 | Change over time or training | Line with the final value labelled at its end |
 | Two categories against each other | Heatmap on the sequential ramp, counts in the cells (`figkit.heatmap`) |
 | A process or architecture | Boxes and arrows in `ink` and `muted`; colour only for groups |
