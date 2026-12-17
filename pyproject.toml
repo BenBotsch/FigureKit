@@ -1,6 +1,6 @@
 [project]
 name = "figurekit"
-version = "1.6.0"
+version = "1.7.0"
 description = "One figure style for every project: light and dark themes, transparent SVG, PNG and PDF, Bricolage Grotesque and JetBrains Mono, reproducible files."
 dynamic = ["readme"]
 license = "MIT"
@@ -17,6 +17,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Visualization",
     "Typing :: Typed",
 ]

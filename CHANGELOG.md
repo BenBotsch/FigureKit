@@ -6,6 +6,8 @@ section of that version.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-17
+
 ### Added
 
 - `figkit check --a11y` also checks the alt texts of a `figures.json`, a new check of a minor
@@ -28,6 +30,7 @@ section of that version.
   `register_fonts` and `FONTS` to `figkit.fonts` and `rc` and `styled` to `figkit.rcparams`, and
   `figkit.cli` is a package with one module per command. `figkit` and `python -m figkit.cli`
   behave as before.
+- Python 3.14 is tested in CI and listed in the package classifiers.
 
 ## [1.6.0] - 2026-12-15
 
@@ -325,7 +328,8 @@ section of that version.
   label of a vertical reference line goes on either side.
 - `figkit check` for light/dark pairs, transparency and file sizes.
 
-[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/BenBotsch/FigureKit/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/BenBotsch/FigureKit/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/BenBotsch/FigureKit/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/BenBotsch/FigureKit/compare/v1.3.0...v1.4.0
