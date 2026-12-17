@@ -34,8 +34,10 @@ figkit = "figkit.cli:main"
 dev = [
     "fonttools>=4.55",
     "mypy>=1.15",
+    "pip-audit>=2.10.1",
     "pre-commit>=4.0",
     "pytest>=8.3",
+    "pytest-cov>=7.1.0",
     "ruff>=0.11",
 ]
 
@@ -90,3 +92,15 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["figkit"]
+branch = true
+# The tests start python -m figkit.cli in a subprocess, which coverage does not follow.
+omit = ["*/figkit/cli/__main__.py"]
+
+# The floor lies a little below the measured 97 %, so a new path without a test fails CI.
+[tool.coverage.report]
+fail_under = 96
+show_missing = true
+skip_covered = true

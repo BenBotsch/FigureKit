@@ -25,7 +25,13 @@ jobs:
       # Ruff runs in pre-commit, with the version of uv.lock.
       - run: uv run pre-commit run --all-files --show-diff-on-failure
       - run: uv run mypy
+      # Coverage slows the tests down, so one cell measures it and the others run them plain.
       - run: uv run pytest
+        if: ${{ !(matrix.os == 'ubuntu-24.04' && matrix.python == '3.12') }}
+      - run: uv run pytest --cov
+        if: ${{ matrix.os == 'ubuntu-24.04' && matrix.python == '3.12' }}
+      - run: uv run coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
+        if: ${{ always() && matrix.os == 'ubuntu-24.04' && matrix.python == '3.12' }}
       - run: uv run figkit check docs/examples --a11y
       - run: uv run figkit check docs/examples/paper --width 3.5
       - run: uv run figkit check docs/examples/style --a11y --style docs/examples/style/tokens.json
