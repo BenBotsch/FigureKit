@@ -52,6 +52,11 @@ content-type = "text/markdown"
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
 path = "README.md"
 
+# PyPI does not render Mermaid and would show the source of the diagram.
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(?s)### How it works\n.*?(?=### Why not)'
+replacement = ''
+
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(src=")(?!https?://)'
 replacement = '\1https://raw.githubusercontent.com/BenBotsch/FigureKit/main/'

@@ -53,6 +53,19 @@ every run, and checks them in CI.
   figures off the canvas, small text, oversized files, missing alt texts and page colours that
   differ from the website's stylesheet; `--a11y` also fails on alt texts that give no finding.
 
+### How it works
+
+```mermaid
+flowchart LR
+    draw["draw(theme)"] --> render["figkit.render"]
+    style[("Style: tokens.json")] --> render
+    render --> files["SVG, PNG, PDF<br/>per theme and language"]
+    files --> check{{"figkit check"}}
+    check --> readme["README"]
+    check --> web["Website"]
+    check --> paper["Paper"]
+```
+
 ### Why not a matplotlib style sheet?
 
 A style sheet sets colours and fonts for one look. It does not draw a figure once per theme and
@@ -578,6 +591,9 @@ A release: move the entries under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) t
 section, set that version in `pyproject.toml` and `uv.lock` (`uv version 0.4.0`), and push the tag
 `v0.4.0`. The release workflow checks that tag and version match, tests the wheel on Ubuntu and
 Windows, uploads the package to PyPI and publishes the GitHub release with the notes of that section.
+
+Work happens on `develop`, `main` receives releases. The rules for contributors and coding agents
+are in [AGENTS.md](AGENTS.md).
 
 The colours and type sizes of the bundled style live only in
 [src/figkit/tokens.json](src/figkit/tokens.json).
