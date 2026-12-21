@@ -58,7 +58,7 @@ every run, and checks them in CI.
 ```mermaid
 flowchart LR
     draw["draw(theme)"] --> render["figkit.render"]
-    style[("Style: tokens.json")] --> render
+    tokens[("Style: tokens.json")] --> render
     render --> files["SVG, PNG, PDF<br/>per theme and language"]
     files --> check{{"figkit check"}}
     check --> readme["README"]
