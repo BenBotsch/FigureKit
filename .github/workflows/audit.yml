@@ -27,4 +27,6 @@ jobs:
       - run: uv sync --frozen
       - run: uv export --frozen --no-dev --no-emit-project -o "$RUNNER_TEMP/runtime.txt"
       # The lock file pins every package, so pip-audit needs neither a resolver nor pip.
-      - run: uv run pip-audit -r "$RUNNER_TEMP/runtime.txt" --no-deps --disable-pip --progress-spinner off
+      # CVE-2026-137940 (pillow <= 13.0.0, ImageMath can crash the process) has no fixed release yet.
+      # FigureKit does not use ImageMath. Remove the exception as soon as a fixed pillow is out.
+      - run: uv run pip-audit -r "$RUNNER_TEMP/runtime.txt" --no-deps --disable-pip --progress-spinner off --ignore-vuln CVE-2026-137940
