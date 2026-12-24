@@ -18,6 +18,10 @@ A figure is a function of the theme. FigureKit draws it once per theme, such as 
 and once per language, writes transparent SVG, PNG and PDF files that are byte-identical on
 every run, and checks them in CI.
 
+[PredictiveMaintenanceMLOps](https://github.com/BenBotsch/PredictiveMaintenanceMLOps) and
+[MLOpsTemplate](https://github.com/BenBotsch/MLOpsTemplate) draw their figures with it. More of my
+projects are on [my portfolio](https://portfolio.bennybotsch.workers.dev/en/).
+
 <table>
   <tr>
     <th>Plain matplotlib</th>
