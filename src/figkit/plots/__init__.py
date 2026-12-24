@@ -1,7 +1,8 @@
 """Small building blocks that keep figures of different projects alike.
 
 The modules group them by what they touch: :mod:`~figkit.plots.axes` the furniture of an axes,
-:mod:`~figkit.plots.annotate` text and lines on the plot, :mod:`~figkit.plots.charts` drawings,
+:mod:`~figkit.plots.annotate` text and lines on the plot, :mod:`~figkit.plots.charts` and
+:mod:`~figkit.plots.basic` drawings,
 :mod:`~figkit.plots.layout` panels and :mod:`~figkit.plots.colour` colours. Everything public is
 also in :mod:`figkit`.
 """
@@ -24,6 +25,7 @@ from figkit.plots.axes import (
     percent,
     title,
 )
+from figkit.plots.basic import histogram, labelled_scatter, slope_chart, stacked_bars
 from figkit.plots.charts import band, box_plot, colour_bar, error_bars, heatmap, interval_plot
 from figkit.plots.colour import hex_colour, ink_on, ramp_cmap
 from figkit.plots.layout import panel_labels, small_multiples
@@ -40,8 +42,10 @@ __all__ = [
     "grid",
     "heatmap",
     "hex_colour",
+    "histogram",
     "ink_on",
     "interval_plot",
+    "labelled_scatter",
     "legend_top",
     "line_labels",
     "mono",
@@ -50,7 +54,9 @@ __all__ = [
     "percent",
     "ramp_cmap",
     "reference_line",
+    "slope_chart",
     "small_multiples",
+    "stacked_bars",
     "title",
     "value",
     "zone",

@@ -4,11 +4,13 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pytest
 from matplotlib.figure import Figure
+from matplotlib.ticker import ScalarFormatter
 
 import figkit
 from figkit.check import check, check_tokens
 from figkit.cli import main
-from figkit.language import localize_ticks
+from figkit.language import Localized, localize_ticks
+from figkit.manifest import size
 
 CAPTIONS = {
     "en": figkit.Caption("Three bars", "Three bars from 20 % to 90 %.", "Example data"),
@@ -254,3 +256,38 @@ def test_cli_reports_a_missing_stylesheet(
 
     assert main(["check", "--css", str(css)]) == 1
     assert f"{css}: cannot be read" in capsys.readouterr().err
+
+
+def test_localized_formatter_passes_everything_else_to_the_inner_formatter() -> None:
+    figure, ax = plt.subplots()
+    inner = ScalarFormatter()
+    formatter = Localized(inner, "de")
+    ax.yaxis.set_major_formatter(formatter)
+
+    formatter.set_locs([0.5, 1.5])
+    assert formatter(0.5) == "0,5"
+    assert formatter.format_ticks([0.5, 1.5]) == ["0,5", "1,5"]
+    assert formatter.get_offset() == ""
+    # A setting of ScalarFormatter reaches the inner one through __getattr__.
+    formatter.set_powerlimits((-1, 1))
+    assert inner._powerlimits == (-1, 1)  # type: ignore[attr-defined]
+    plt.close(figure)
+
+
+def test_size_of_a_file_without_a_size_or_a_resolution_fails(tmp_path: Path) -> None:
+    (tmp_path / "bare.svg").write_text("<svg/>", encoding="utf-8")
+    figkit.render(tmp_path, "pic", lambda theme: chart("en", theme), (figkit.PNG,), (figkit.LIGHT,))
+    unknown = figkit.Output("png", pixels=800)
+
+    with pytest.raises(ValueError, match="no width and height in pt"):
+        size(tmp_path / "bare.svg")
+    with pytest.raises(ValueError, match="pixels without a fixed canvas width"):
+        size(tmp_path / "pic.png", unknown)
+
+
+def test_write_manifest_rejects_a_name_that_occurs_twice(tmp_path: Path) -> None:
+    figkit.page(tmp_path, "a", chart, CAPTIONS)
+    entries = [figkit.page_entry(tmp_path, "a", CAPTIONS, figkit.SVG)] * 2
+
+    with pytest.raises(ValueError, match="occur twice"):
+        figkit.write_manifest(tmp_path, entries)

@@ -1,0 +1,32 @@
+name: Audit
+
+# Known vulnerabilities in the pinned runtime dependencies, which are the ones a user installs.
+# A workflow of its own, so a new advisory for a package does not turn CI red on a commit that
+# did not cause it. It runs weekly too, since advisories appear without a commit.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  push:
+    branches: [main]
+    paths: [uv.lock, pyproject.toml]
+  pull_request:
+    paths: [uv.lock, pyproject.toml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv export --frozen --no-dev --no-emit-project -o "$RUNNER_TEMP/runtime.txt"
+      # The lock file pins every package, so pip-audit needs neither a resolver nor pip.
+      # CVE-2026-137940 (pillow <= 13.0.0, ImageMath can crash the process) has no fixed release yet.
+      # FigureKit does not use ImageMath. Remove the exception as soon as a fixed pillow is out.
+      - run: uv run pip-audit -r "$RUNNER_TEMP/runtime.txt" --no-deps --disable-pip --progress-spinner off --ignore-vuln CVE-2026-137940

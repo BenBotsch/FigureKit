@@ -11,14 +11,13 @@ Without the table, or without a ``pyproject.toml``, the bundled style applies.
 """
 
 import json
-import os
 import shutil
-import tempfile
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from figkit.fsutil import write_atomic
 from figkit.theme import DEFAULT, SCHEMA, Style, StyleError, load_style, parse_style, tokens
 
 FILE = "pyproject.toml"
@@ -213,14 +212,14 @@ def migrate(path: Path, output: Path | None = None) -> Path | None:
         if output.exists():
             msg = f"{output}: exists already; migrate does not overwrite it"
             raise FileExistsError(msg)
-        _write_atomic(output, text)
+        write_atomic(output, text)
         return output
     backup = path.with_name(path.name + ".bak")
     if backup.exists():
         msg = f"{backup}: exists already; move it away to keep the original of {path}"
         raise FileExistsError(msg)
     shutil.copy2(path, backup)
-    _write_atomic(path, text)
+    write_atomic(path, text)
     return path
 
 
@@ -241,16 +240,3 @@ def _version_2(data: dict[str, Any], path: Path) -> dict[str, Any]:
     # Version 1 compared stylesheets with the css table of the bundled tokens without naming it.
     new.setdefault("css", tokens()["css"])
     return new
-
-
-def _write_atomic(path: Path, text: str) -> None:
-    """Write ``text`` to ``path`` through a file in the same folder, so no half file remains."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handle, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
-    try:
-        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
-            file.write(text)
-        os.replace(name, path)
-    except BaseException:
-        Path(name).unlink(missing_ok=True)
-        raise

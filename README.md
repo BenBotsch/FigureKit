@@ -18,6 +18,10 @@ A figure is a function of the theme. FigureKit draws it once per theme, such as 
 and once per language, writes transparent SVG, PNG and PDF files that are byte-identical on
 every run, and checks them in CI.
 
+[PredictiveMaintenanceMLOps](https://github.com/BenBotsch/PredictiveMaintenanceMLOps) and
+[MLOpsTemplate](https://github.com/BenBotsch/MLOpsTemplate) draw their figures with it. More of my
+projects are on [my portfolio](https://portfolio.bennybotsch.workers.dev/en/).
+
 <table>
   <tr>
     <th>Plain matplotlib</th>
@@ -52,6 +56,19 @@ every run, and checks them in CI.
 - **Checked in CI.** `figkit check` fails on missing theme or language pairs, opaque backgrounds,
   figures off the canvas, small text, oversized files, missing alt texts and page colours that
   differ from the website's stylesheet; `--a11y` also fails on alt texts that give no finding.
+
+### How it works
+
+```mermaid
+flowchart LR
+    draw["draw(theme)"] --> render["figkit.render"]
+    tokens[("Style: tokens.json")] --> render
+    render --> files["SVG, PNG, PDF<br/>per theme and language"]
+    files --> check{{"figkit check"}}
+    check --> readme["README"]
+    check --> web["Website"]
+    check --> paper["Paper"]
+```
 
 ### Why not a matplotlib style sheet?
 
@@ -189,6 +206,82 @@ figkit.box_plot(ax, runs, theme, names=names, points=True)  # every run a dot
 
 Without `points` only the values beyond the whiskers are dots. `slot` picks the series colour.
 NaN values are left out, and a group without values keeps its place.
+
+</details>
+
+<details>
+<summary><b>Histogram</b> of one measure</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/histogram-dark.svg">
+  <img src="docs/examples/histogram.svg" alt="Histogram of 400 inference times of ResNet18: most runs take between 19 and 23 ms per image, a few slow runs reach 31 ms.">
+</picture>
+
+```python
+figkit.histogram(ax, runs, theme, bins=20)
+```
+
+`bins` is a count, the edges or a rule such as `"fd"`; `limits` cuts the sample, and `density=True`
+shows the share per unit instead of the count. NaN values are left out. To compare groups, use
+`box_plot` or small multiples with shared axes.
+
+</details>
+
+<details>
+<summary><b>Stacked bars</b> of parts of a whole</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/stacked-dark.svg">
+  <img src="docs/examples/stacked.svg" alt="Stacked bars of the errors of three models on 1800 images, by kind: HOG + SVM makes 79 errors, ResNet18 only 26.">
+</picture>
+
+```python
+figkit.stacked_bars(
+    ax, errors, theme, names=models, series=kinds, horizontal=True, fmt="{:.0f}"
+)
+figkit.legend_top(ax)
+```
+
+`errors` has one row per series and one column per category, and no value is negative. `fmt`
+writes the value into its segment, in the ink that reads on the colour; empty segments stay blank.
+
+</details>
+
+<details>
+<summary><b>Slope chart</b> of the change between two points</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/slope-dark.svg">
+  <img src="docs/examples/slope.svg" alt="Slope chart of the recall of six defect classes before and after augmentation: rolled-in scale rises from 0.74 to 0.84, the other classes change by at most 0.02.">
+</picture>
+
+```python
+figkit.slope_chart(
+    ax, before, after, theme, names=classes, columns=("baseline", "augmented"), highlight=[4]
+)
+```
+
+Every line carries its name and values at both ends, so the figure needs no legend. `highlight`
+keeps the series colour for the lines it names and mutes the rest. Call it once the figure size is
+final, as with `line_labels`.
+
+</details>
+
+<details>
+<summary><b>Scatter plot</b> with a name at every point</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/examples/scatter-dark.svg">
+  <img src="docs/examples/scatter.svg" alt="Scatter plot of six models by inference time and macro F1: HOG + SVM is fastest at 10.8 ms and weakest at 0.86, ResNet50 is slowest at 43.1 ms with 0.98.">
+</picture>
+
+```python
+figkit.labelled_scatter(ax, latency, f1, names, theme)
+```
+
+Each name goes to the first of eight places around its point where it covers no other name or
+point and stays inside the axes; `labelled_scatter` places them after the limits are set. Points
+with NaN are left out.
 
 </details>
 
@@ -502,6 +595,9 @@ A release: move the entries under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) t
 section, set that version in `pyproject.toml` and `uv.lock` (`uv version 0.4.0`), and push the tag
 `v0.4.0`. The release workflow checks that tag and version match, tests the wheel on Ubuntu and
 Windows, uploads the package to PyPI and publishes the GitHub release with the notes of that section.
+
+Work happens on `develop`, `main` receives releases. The rules for contributors and coding agents
+are in [AGENTS.md](AGENTS.md).
 
 The colours and type sizes of the bundled style live only in
 [src/figkit/tokens.json](src/figkit/tokens.json).

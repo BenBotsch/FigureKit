@@ -364,3 +364,24 @@ def test_an_absolute_font_pattern_is_a_style_error(tmp_path: Path) -> None:
     data["font"]["files"] = [pattern]
 
     assert f"font.files: {pattern!r} must be relative to the tokens file" in problems(data)
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "problem"),
+    [
+        ("font", [], "font: must be an object"),
+        ("css", [], "css: must be an object"),
+    ],
+)
+def test_sections_that_are_not_objects_are_reported(key: str, value: object, problem: str) -> None:
+    data = bundled()
+    data[key] = value
+
+    assert problem in problems(data)
+
+
+def test_a_theme_that_is_not_an_object_is_reported() -> None:
+    data = bundled()
+    data["themes"]["dark"] = "black"
+
+    assert "themes.dark: must be an object" in problems(data)

@@ -6,6 +6,15 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `histogram` draws the distribution of one measure as bars with a hairline of space between
+  them, `stacked_bars` the parts of a whole per category with the values in the segments,
+  `slope_chart` the change of several items between two points with their names and values at
+  both ends, and `labelled_scatter` a scatter plot with a name at every point, placed so that
+  the names stay apart. The gallery shows each of them.
+- `line_labels` takes `side="left"` for names at the start of a line.
+
 ## [1.7.0] - 2026-12-17
 
 ### Added

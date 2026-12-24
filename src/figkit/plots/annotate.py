@@ -164,6 +164,7 @@ def line_labels(
     theme: Theme,
     *,
     offset: float = 5,
+    side: Literal["left", "right"] = "right",
 ) -> list[Annotation]:
     """Names at the ends of lines, pushed apart vertically so that they do not overlap.
 
@@ -176,7 +177,9 @@ def line_labels(
         items: ``(x, y, text)`` of each line end, in data coordinates.
         theme: Theme of the figure.
         offset: Distance from the line end to the text, in points.
+        side: Side of the line end the text stands on; ``left`` for the start of a line.
     """
+    right = side == "right"
     size = theme.type.annotation
     spacing = size * 1.35
     figure = ax.get_figure()
@@ -187,9 +190,9 @@ def line_labels(
         ax.annotate(
             text,
             xy=(x, y),
-            xytext=(offset, placed[i] - wanted[i]),
+            xytext=(offset if right else -offset, placed[i] - wanted[i]),
             textcoords="offset points",
-            ha="left",
+            ha="left" if right else "right",
             va="center",
             fontsize=size,
             color=theme.secondary,
