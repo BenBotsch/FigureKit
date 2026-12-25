@@ -236,9 +236,7 @@ shows the share per unit instead of the count. NaN values are left out. To compa
 </picture>
 
 ```python
-figkit.stacked_bars(
-    ax, errors, theme, names=models, series=kinds, horizontal=True, fmt="{:.0f}"
-)
+figkit.stacked_bars(ax, errors, theme, names=models, series=kinds, horizontal=True, fmt="{:.0f}")
 figkit.legend_top(ax)
 ```
 
