@@ -136,7 +136,7 @@ or before each commit with [pre-commit](https://pre-commit.com), in `.pre-commit
 ```yaml
 repos:
   - repo: https://github.com/BenBotsch/FigureKit
-    rev: v1.7.0
+    rev: v1.8.0
     hooks:
       - id: figkit-check
         args: [docs/figures]
@@ -236,9 +236,7 @@ shows the share per unit instead of the count. NaN values are left out. To compa
 </picture>
 
 ```python
-figkit.stacked_bars(
-    ax, errors, theme, names=models, series=kinds, horizontal=True, fmt="{:.0f}"
-)
+figkit.stacked_bars(ax, errors, theme, names=models, series=kinds, horizontal=True, fmt="{:.0f}")
 figkit.legend_top(ax)
 ```
 
