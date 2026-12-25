@@ -6,11 +6,13 @@ section of that version.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-25
+
 ### Added
 
 - `histogram` draws the distribution of one measure as bars with a hairline of space between
-  them, `stacked_bars` the parts of a whole per category with the values in the segments,
-  `slope_chart` the change of several items between two points with their names and values at
+  them, `stacked_bars` the parts of a whole per category, with `fmt` also the values in the
+  segments, `slope_chart` the change of several items between two points with their names and values at
   both ends, and `labelled_scatter` a scatter plot with a name at every point, placed so that
   the names stay apart. The gallery shows each of them.
 - `line_labels` takes `side="left"` for names at the start of a line.
@@ -337,7 +339,8 @@ section of that version.
   label of a vertical reference line goes on either side.
 - `figkit check` for light/dark pairs, transparency and file sizes.
 
-[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/BenBotsch/FigureKit/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/BenBotsch/FigureKit/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/BenBotsch/FigureKit/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/BenBotsch/FigureKit/compare/v1.4.0...v1.5.0
