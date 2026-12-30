@@ -6,11 +6,17 @@
 
 [![CI](https://github.com/BenBotsch/FigureKit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BenBotsch/FigureKit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/tag/BenBotsch/FigureKit?label=release&sort=semver)](https://github.com/BenBotsch/FigureKit/releases)
-![Python](https://img.shields.io/badge/python-3.12%2B-3776ab)
+[![PyPI](https://img.shields.io/pypi/v/figurekit?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/figurekit/)
+![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776ab?logo=python&logoColor=white)
+![matplotlib 3.9+](https://img.shields.io/badge/matplotlib-3.9%2B-11557c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Quickstart](#quickstart) · [Recipes](#recipes) · [Websites](#figures-for-a-website) ·
-[Your own style](#a-style-of-your-own) · [CLI](#command-line) · [API](#api)
+[Gallery](docs/examples) · [API](docs/api.md) · [Style guide](docs/style-guide.md) · [Changelog](CHANGELOG.md) · [Portfolio](https://portfolio.bennybotsch.workers.dev/en/)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+  <img src="docs/readme/banner.svg" alt="Five steps: draw a figure as a function of the theme, render it light and dark in two languages, export SVG, PNG and PDF, embed it in README, web and paper, check pairs, text and contrast.">
+</picture>
 
 </div>
 
@@ -21,6 +27,25 @@ every run, and checks them in CI.
 [PredictiveMaintenanceMLOps](https://github.com/BenBotsch/PredictiveMaintenanceMLOps) and
 [MLOpsTemplate](https://github.com/BenBotsch/MLOpsTemplate) draw their figures with it. More of my
 projects are on [my portfolio](https://portfolio.bennybotsch.workers.dev/en/).
+
+## Contents
+
+- [Overview](#overview)
+- [How it works](#how-it-works)
+  - [Why not a matplotlib style sheet?](#why-not-a-matplotlib-style-sheet)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Recipes](#recipes)
+- [Outputs](#outputs)
+- [Figures for a website](#figures-for-a-website)
+- [A style of your own](#a-style-of-your-own)
+- [Command line](#command-line)
+- [API](#api)
+- [Project layout](#project-layout)
+- [Development](#development)
+- [License](#license)
+
+## Overview
 
 <table>
   <tr>
@@ -35,8 +60,6 @@ projects are on [my portfolio](https://portfolio.bennybotsch.workers.dev/en/).
     </picture></td>
   </tr>
 </table>
-
-## Features
 
 - **One style, many projects.** The bundled style matches the portfolio, with Bricolage Grotesque
   and JetBrains Mono for numbers, both bundled. A project brings its own style with any number of
@@ -57,7 +80,7 @@ projects are on [my portfolio](https://portfolio.bennybotsch.workers.dev/en/).
   figures off the canvas, small text, oversized files, missing alt texts and page colours that
   differ from the website's stylesheet; `--a11y` also fails on alt texts that give no finding.
 
-### How it works
+## How it works
 
 ```mermaid
 flowchart LR
@@ -70,22 +93,30 @@ flowchart LR
     check --> paper["Paper"]
 ```
 
+`render` draws the figure for every theme and writes the files. `figkit check` tests them before they
+reach a page, a website or a paper.
+
 ### Why not a matplotlib style sheet?
 
 A style sheet sets colours and fonts for one look. It does not draw a figure once per theme and
 language, keep files transparent and reproducible, name them for `<picture>` and the website,
 or check in CI that every pair exists and the colours match the stylesheet of the website.
 
-## Quickstart
+## Installation
 
-**1. Install** from PyPI. The package is called `figurekit`, the module and the command `figkit`.
-`uv.lock` pins the version, so a style change reaches a project only when it upgrades:
+The package is on PyPI as `figurekit`, the module and the command are called `figkit`. It needs
+Python 3.12 or later.
 
 ```sh
 uv add figurekit
 ```
 
-**2. Draw** a figure as a function of the theme and let `render` write it:
+`uv.lock` pins the version, so a style change reaches a project only when it upgrades. With pip,
+use `pip install figurekit`.
+
+## Usage
+
+**1. Draw** a figure as a function of the theme and let `render` write it:
 
 ```python
 from pathlib import Path
@@ -116,7 +147,7 @@ docs/figures/
 └── recall-dark.png
 ```
 
-**3. Embed** both files; the browser picks the one of its mode:
+**2. Embed** both files; the browser picks the one of its mode:
 
 ```html
 <picture>
@@ -125,7 +156,7 @@ docs/figures/
 </picture>
 ```
 
-**4. Check** in CI:
+**3. Check** in CI:
 
 ```sh
 uv run figkit check docs/figures
@@ -575,6 +606,15 @@ files can set `MPLBACKEND=Agg`.
 assigned, layout, file names, embedding and alt text. [CHANGELOG.md](CHANGELOG.md) lists what
 changed, breaking changes first; each [release](https://github.com/BenBotsch/FigureKit/releases)
 attaches the wheel.
+
+## Project layout
+
+```text
+src/figkit/      the package with its style, fonts and command line
+scripts/         gallery, README images, fonts and the check of the built package
+docs/            API, style guide, gallery and README images
+tests/           tests
+```
 
 ## Development
 
