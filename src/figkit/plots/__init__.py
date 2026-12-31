@@ -2,7 +2,7 @@
 
 The modules group them by what they touch: :mod:`~figkit.plots.axes` the furniture of an axes,
 :mod:`~figkit.plots.annotate` text and lines on the plot, :mod:`~figkit.plots.charts` and
-:mod:`~figkit.plots.basic` drawings,
+:mod:`~figkit.plots.basic` drawings, :mod:`~figkit.plots.steps` a figure of numbered steps,
 :mod:`~figkit.plots.layout` panels and :mod:`~figkit.plots.colour` colours. Everything public is
 also in :mod:`figkit`.
 """
@@ -29,6 +29,7 @@ from figkit.plots.basic import histogram, labelled_scatter, slope_chart, stacked
 from figkit.plots.charts import band, box_plot, colour_bar, error_bars, heatmap, interval_plot
 from figkit.plots.colour import hex_colour, ink_on, ramp_cmap
 from figkit.plots.layout import panel_labels, small_multiples
+from figkit.plots.steps import step_banner
 
 __all__ = [
     "Axis",
@@ -57,6 +58,7 @@ __all__ = [
     "slope_chart",
     "small_multiples",
     "stacked_bars",
+    "step_banner",
     "title",
     "value",
     "zone",

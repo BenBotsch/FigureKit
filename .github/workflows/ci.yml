@@ -35,8 +35,9 @@ jobs:
       - run: uv run figkit check docs/examples --a11y
       - run: uv run figkit check docs/examples/paper --width 3.5
       - run: uv run figkit check docs/examples/style --a11y --style docs/examples/style/tokens.json
-      # The committed gallery must come out of the script unchanged on this platform.
+      # The committed gallery and banner must come out of their scripts unchanged on this platform.
       - run: uv run python scripts/examples.py
+      - run: uv run python docs/readme/banner.py
       - run: git diff --exit-code -- "docs/examples/*.svg" "docs/readme/*.svg"
       # The wheel must hold the fonts, tokens and licences that src/ has.
       - run: uv build

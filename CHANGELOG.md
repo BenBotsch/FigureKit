@@ -6,6 +6,13 @@ section of that version.
 
 ## [Unreleased]
 
+### Added
+
+- `step_banner` draws numbered steps side by side, each in a box with its name and a detail, such
+  as the banner at the top of a README. For the same steps it writes the same files as the function
+  that drew the banner of this repository, so projects that copied that function can call it
+  instead. A text that does not fit its box is now an error instead of running into the next one.
+
 ## [1.8.0] - 2026-12-25
 
 ### Added
