@@ -6,6 +6,15 @@ section of that version.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-31
+
+### Added
+
+- `step_banner` draws numbered steps side by side, each in a box with its name and a detail, such
+  as the banner at the top of a README. For the same steps it writes the same files as the function
+  that drew the banner of this repository, so projects that copied that function can call it
+  instead. A text that does not fit its box is now an error instead of running into the next one.
+
 ## [1.8.0] - 2026-12-25
 
 ### Added
@@ -339,7 +348,8 @@ section of that version.
   label of a vertical reference line goes on either side.
 - `figkit check` for light/dark pairs, transparency and file sizes.
 
-[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/BenBotsch/FigureKit/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/BenBotsch/FigureKit/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/BenBotsch/FigureKit/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/BenBotsch/FigureKit/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/BenBotsch/FigureKit/compare/v1.5.0...v1.6.0

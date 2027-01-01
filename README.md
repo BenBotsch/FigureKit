@@ -167,7 +167,7 @@ or before each commit with [pre-commit](https://pre-commit.com), in `.pre-commit
 ```yaml
 repos:
   - repo: https://github.com/BenBotsch/FigureKit
-    rev: v1.8.0
+    rev: v1.9.0
     hooks:
       - id: figkit-check
         args: [docs/figures]
@@ -181,8 +181,9 @@ present; CI finds one that was forgotten.
 
 ## Recipes
 
-Each recipe is an excerpt of [`scripts/examples.py`](scripts/examples.py), which draws the whole
-[gallery](docs/examples) from invented data.
+The recipes are excerpts of [`scripts/examples.py`](scripts/examples.py), which draws the whole
+[gallery](docs/examples) from invented data. Only the numbered steps come from the script of the
+banner.
 
 <details>
 <summary><b>Lines with labels at their ends</b> instead of a legend lookup</summary>
@@ -352,6 +353,24 @@ figkit.callout(panels[1], "plateau", (3200, plateau), (-22, -22), theme)
 
 `figkit.error_bars(ax, x, y, error, theme)` draws thin bars without caps in the secondary ink
 for points instead of lines.
+
+</details>
+
+<details>
+<summary><b>Numbered steps</b> as the banner of a README</summary>
+
+The banner at the top of this page comes from
+[`docs/readme/banner.py`](docs/readme/banner.py), in short:
+
+```python
+from functools import partial
+
+STEPS = (("Draw", "a function of\nthe theme"), ("Render", "light and dark,\ntwo languages"))
+figkit.render(out, "banner", partial(figkit.step_banner, STEPS), outputs=(figkit.SVG,))
+```
+
+Every step has a name and a detail, which may break into lines. The boxes share the width of the
+canvas, and a text that does not fit its box stops `render` before it writes a file.
 
 </details>
 

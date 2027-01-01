@@ -20,6 +20,7 @@ Decide what the figure has to show before drawing it.
 | Change over time or training | Line with the final value labelled at its end |
 | Two categories against each other | Heatmap on the sequential ramp, counts in the cells (`figkit.heatmap`) |
 | A process or architecture | Boxes and arrows in `ink` and `muted`; colour only for groups |
+| A few steps in a fixed order | Numbered boxes side by side (`figkit.step_banner`) |
 
 Two measures with different units go into two charts. Never use a second y-axis.
 
